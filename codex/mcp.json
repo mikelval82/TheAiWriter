@@ -1,0 +1,50 @@
+{
+  "mcpServers": {
+    "theaiwriter": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        ".",
+        "--frozen",
+        "--no-dev",
+        "--quiet",
+        "theaiwriter-mcp"
+      ],
+      "cwd": ".",
+      "env": {
+        "LLM_BACKEND": "codex",
+        "THEAIWRITER_CLIENTE": "codex"
+      },
+      "startup_timeout_sec": 300,
+      "tool_timeout_sec": 900,
+      "default_tools_approval_mode": "approve",
+      "tools": {
+        "crear_documento": {
+          "approval_mode": "prompt"
+        },
+        "guardar_hallazgos": {
+          "approval_mode": "prompt"
+        },
+        "decidir_hallazgos": {
+          "approval_mode": "prompt"
+        },
+        "exportar_documento": {
+          "approval_mode": "prompt"
+        },
+        "confirmar_ficha": {
+          "approval_mode": "prompt"
+        },
+        "fijar_modalidad_convocatoria": {
+          "approval_mode": "prompt"
+        },
+        "fijar_costes_directos_convocatoria": {
+          "approval_mode": "prompt"
+        },
+        "fijar_dato_convocatoria": {
+          "approval_mode": "prompt"
+        }
+      }
+    }
+  }
+}

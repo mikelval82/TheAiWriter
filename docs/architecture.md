@@ -387,3 +387,14 @@ Con 50 artículos, los pasajes obtuvieron un 85 % y el índice de ideas extraíd
 89 %, en una ejecución por condición: un empate dentro del ruido. El índice de ideas costó
 660 llamadas a un LLM y el de pasajes ninguna. Por eso se retiró la extracción de ideas.
 
+## Codex
+
+El mismo repositorio es un plugin de Codex: `.codex-plugin/plugin.json` declara las skills de
+`codex/skills/` y el servidor de `codex/mcp.json`, y `.agents/plugins/marketplace.json` lo publica.
+Las skills se generan desde `commands/` con `scripts/generar_skills_codex.py`; una prueba falla si
+se desfasan. Codex arranca el servidor en la carpeta del plugin sin decir dónde trabaja el usuario,
+así que con `THEAIWRITER_CLIENTE=codex` las herramientas exigen antes `usar_carpeta`, que además
+entrega los avisos pendientes. Las respuestas nombran los pasos sin barra (`theaiwriter:corregir`).
+Con `LLM_BACKEND=codex` el juez y el revisor usan `codex exec`; los nombres de modelo de Claude se
+descartan para que Codex use el de la cuenta.
+

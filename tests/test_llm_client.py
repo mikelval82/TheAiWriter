@@ -269,3 +269,22 @@ def test_codex_backend_failures(monkeypatch, stderr, error):
 def test_unknown_backend_is_rejected():
     with pytest.raises(ValueError, match="LLM_BACKEND"):
         build_backend("gemini")
+
+
+def test_codex_backend_uses_the_account_model_for_claude_names(monkeypatch):
+    from ai_writer.llm.backends import codex_cli
+
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        with open(command[command.index("--output-last-message") + 1], "w", encoding="utf-8") as f:
+            f.write("ok")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(codex_cli.subprocess, "run", run)
+    codex_cli.CodexBackend().complete(_request(model="sonnet"))
+    assert "--model" not in commands[-1]
+    monkeypatch.setattr(codex_cli.settings.ai, "codex_model", "gpt-elegido")
+    codex_cli.CodexBackend().complete(_request(model="sonnet"))
+    assert commands[-1][1:4] == ["exec", "--model", "gpt-elegido"]

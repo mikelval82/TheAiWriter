@@ -1,6 +1,6 @@
 # Manual de TheAIWriter
 
-Claude escribe en tu sesión de Claude Code. El plugin le da acceso a los PDF de tu Zotero y comprueba lo que escribe. Todo queda en la carpeta del documento.
+Claude escribe en tu sesión de Claude Code (o Codex, si usas Codex). El plugin le da acceso a los PDF de tu Zotero y comprueba lo que escribe. Todo queda en la carpeta del documento.
 
 ## Cómo se conecta
 
@@ -41,7 +41,7 @@ Los comandos muestran el siguiente paso, por qué toca y qué alternativas tiene
 
 ## Antes de empezar
 
-- **Claude Code**, en la aplicación de escritorio o en la terminal, con tu cuenta.
+- **Claude Code** o **Codex**, en la aplicación de escritorio o en la terminal, con tu cuenta.
 - **Zotero** en el mismo ordenador, con los PDF adjuntos a las obras. Las obras sin PDF no se pueden consultar ni comprobar, y los PDF escaneados sin texto tampoco.
 - **uv** instalado.
 
@@ -50,7 +50,14 @@ Los comandos muestran el siguiente paso, por qué toca y qué alternativas tiene
 /plugin install theaiwriter@theaiwriter
 ```
 
-Reinicia Claude Code y escribe `/theaiwriter:diagnostico`. La primera vez que se indexan artículos se descarga el modelo de búsqueda, de unos cientos de MB.
+En Codex, desde la terminal:
+
+```text
+codex plugin marketplace add mikelval82/TheAiWriter
+codex plugin add theaiwriter@theaiwriter
+```
+
+Reinicia Claude Code y escribe `/theaiwriter:diagnostico` (en Codex, pide «usa theaiwriter:diagnostico»). La primera vez que se indexan artículos se descarga el modelo de búsqueda, de unos cientos de MB.
 
 ## Uso, paso a paso
 
@@ -74,6 +81,10 @@ En las fichas nuevas, los requisitos condicionales se guardan como reglas de la 
 En convocatorias, `/theaiwriter:revisar` comprueba también cómo se conectan los objetivos con los métodos y las actividades con el cronograma y el presupuesto. Las observaciones de Claude incluyen pasajes y líneas del borrador para que puedas contrastarlas. Para trabajar sobre esas observaciones usa `/theaiwriter:corregir coherencia` y elige qué cambios aplicar.
 
 **Qué gasta de tu cuenta.** La conversación con Claude, sobre todo al escribir. Además, el juez hace una llamada por cada párrafo con citas y el revisor una por revisión. «Comprobar sin juez», `estado` y el índice no lanzan llamadas aparte.
+
+## Si usas Codex
+
+Los pasos se llaman igual, sin la barra: `theaiwriter:nuevo`, `theaiwriter:escribir`… Pídelos por su nombre o con lenguaje normal. El juez y el revisor usan tu cuenta de ChatGPT y pueden juzgar distinto que con Claude. Los avisos de que el juez ha terminado llegan cuando usas otra skill, no en cualquier mensaje. Las herramientas que escriben en el documento te piden permiso antes.
 
 ## Archivos de entrada
 

@@ -1,0 +1,18 @@
+{
+  "name": "theaiwriter",
+  "version": "0.6.0",
+  "description": "Escribe documentos científicos consultando los PDF de tu Zotero y verifica que cada cita dice lo que dice el paper",
+  "author": {
+    "name": "mikelval82"
+  },
+  "repository": "https://github.com/mikelval82/TheAiWriter",
+  "license": "MIT",
+  "skills": "./codex/skills/",
+  "mcpServers": "./codex/mcp.json",
+  "interface": {
+    "displayName": "TheAIWriter",
+    "shortDescription": "Escribe con los PDF de tu Zotero y comprueba las citas",
+    "developerName": "mikelval82",
+    "category": "Productivity"
+  }
+}

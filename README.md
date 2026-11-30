@@ -1,14 +1,14 @@
 # TheAIWriter
 
-TheAIWriter es un plugin de Claude Code para escribir documentos científicos con los PDF de tu
-Zotero. Claude planifica y escribe; el plugin le permite buscar y leer pasajes de los artículos y
+TheAIWriter es un plugin de Claude Code y de Codex para escribir documentos científicos con los
+PDF de tu Zotero. Claude planifica y escribe; el plugin le permite buscar y leer pasajes de los artículos y
 verifica las citas del borrador.
 
 **Empieza por el [manual](docs/manual.md)**: diagrama, uso paso a paso y archivos de entrada y salida.
 
 ## Requisitos
 
-- Claude Code, en la aplicación de escritorio o en la terminal, con tu propia cuenta.
+- Claude Code o Codex, en la aplicación de escritorio o en la terminal, con tu propia cuenta.
 - Zotero instalado en el mismo ordenador, con los PDF adjuntos a las obras.
 - `uv` instalado y disponible en el sistema.
 
@@ -22,6 +22,16 @@ En Claude Code:
 /plugin marketplace add mikelval82/TheAiWriter
 /plugin install theaiwriter@theaiwriter
 ```
+
+En Codex, desde la terminal:
+
+```text
+codex plugin marketplace add mikelval82/TheAiWriter
+codex plugin add theaiwriter@theaiwriter
+```
+
+Para actualizar en Codex: `codex plugin marketplace upgrade theaiwriter`, luego vuelve a ejecutar
+`codex plugin add theaiwriter@theaiwriter`.
 
 La primera vez que se indexan o buscan pasajes se descarga el modelo de búsqueda, que ocupa unos
 cientos de MB. Después se calcula la búsqueda en el ordenador.
@@ -95,6 +105,23 @@ a una revista, deja sus normas de autores o guía de revisores en PDF en `revist
 `revista/ficha.yaml`, comprueba las citas literales de sus criterios y pide tu confirmación.
 Sin revista, usa criterios genéricos de perspectiva o resultados incluidos en el paquete.
 La evaluación es automática y orientativa; no sustituye a la de la convocatoria o revista.
+
+## En Codex
+
+Los mismos pasos son skills con el mismo nombre: `theaiwriter:nuevo`, `theaiwriter:escribir`,
+`theaiwriter:comprobar`… Pídelos por su nombre («usa theaiwriter:estado») o con lenguaje normal.
+Diferencias con Claude Code:
+
+- El juez y el revisor usan `codex exec` con tu cuenta de ChatGPT y el modelo por defecto de tu
+  Codex, con esfuerzo `low` (`CODEX_MODEL` y `CODEX_EFFORT` lo cambian). Pueden dar veredictos
+  distintos de los de Claude.
+- Codex arranca el servidor en la carpeta del plugin, así que cada skill empieza llamando a
+  `usar_carpeta` con tu carpeta de trabajo. Ahí mismo recibe los avisos del juez y el revisor:
+  en Codex no hay hook que los entregue en tu siguiente mensaje.
+- Tampoco existe el hook que repasa las citas al editar el borrador: usa `theaiwriter:comprobar`.
+- Las herramientas que escriben en el documento (crear, hallazgos, fichas, exportar) piden
+  permiso; las de lectura y comprobación no.
+- Las skills se generan desde `commands/` con `python scripts/generar_skills_codex.py`.
 
 ## Qué comprueba la verificación
 

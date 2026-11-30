@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 PROJECT_FILE = "proyecto.yaml"
 DocumentKind = Literal["perspectiva", "resultados", "convocatoria"]
@@ -72,6 +72,15 @@ class LibraryError(Exception):
     """A library or project request that cannot be satisfied; the message is for the user."""
 
 
+# Language names a model may write instead of the code
+LANGUAGE_NAMES = {
+    "español": "es", "castellano": "es", "spanish": "es", "inglés": "en", "ingles": "en",
+    "english": "en", "catalán": "ca", "catala": "ca", "català": "ca", "valenciano": "ca",
+    "gallego": "gl", "euskera": "eu", "portugués": "pt", "francés": "fr", "alemán": "de",
+    "italiano": "it",
+}
+
+
 class Project(BaseModel):
     """Document kind, title, language and Zotero collections in ``proyecto.yaml``.
 
@@ -82,6 +91,15 @@ class Project(BaseModel):
     titulo: str
     idioma: str = "es"
     colecciones: list[str] = Field(default_factory=list, description="Vacío: todo Zotero")
+
+    @field_validator("idioma")
+    @classmethod
+    def _language_code(cls, value: str) -> str:
+        """Keep a code such as ``es`` or ``en-GB``: Pandoc and the bibliography need one."""
+        code = LANGUAGE_NAMES.get(value.strip().lower(), value.strip())
+        if not re.fullmatch(r"[a-z]{2,3}(-[A-Za-z]{2,4})?", code):
+            raise ValueError(f"El idioma {value!r} no es un código como «es» o «en».")
+        return code
 
     @classmethod
     def load(cls, folder: Path) -> "Project":

@@ -9,6 +9,14 @@ from ai_writer.llm.client import LLMError, LLMRequest, LLMResponse, UsageLimitEr
 from config.settings import settings
 
 _LIMIT_MARKS = ("usage limit", "rate limit", "quota")
+_CLAUDE_MODELS = ("sonnet", "opus", "haiku", "claude")
+
+
+def codex_model(requested: str) -> str:
+    """Model to pass to Codex: CODEX_MODEL, or the requested one unless it is a Claude name."""
+    if settings.ai.codex_model:
+        return settings.ai.codex_model
+    return "" if requested.lower().startswith(_CLAUDE_MODELS) else requested
 
 
 class CodexBackend:
@@ -17,6 +25,7 @@ class CodexBackend:
     The agent runs in an empty directory with a read-only sandbox, so it can only
     answer the prompt. Codex has no separate system prompt: it goes first in the
     prompt. ``max_tokens`` and ``temperature`` have no CLI equivalent and are ignored.
+    Claude model names are dropped, so Codex uses the account's default model.
     """
 
     def __init__(self, executable: str | None = None) -> None:
@@ -33,14 +42,15 @@ class CodexBackend:
                 "--ephemeral",
                 "--sandbox",
                 "read-only",
-                "--model",
-                request.model,
                 "-c",
                 f'model_reasoning_effort="{settings.ai.codex_effort}"',
                 "--output-last-message",
                 answer,
                 "-",
             ]
+            model = codex_model(request.model)
+            if model:
+                command[2:2] = ["--model", model]
             try:
                 completed = subprocess.run(
                     command,

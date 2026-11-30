@@ -21,6 +21,8 @@ class AISettings(BaseModel):
     claude_bin: str = Field(default_factory=lambda: os.getenv("CLAUDE_BIN", "claude"))
     codex_bin: str = Field(default_factory=lambda: os.getenv("CODEX_BIN", "codex"))
     codex_effort: str = Field(default_factory=lambda: os.getenv("CODEX_EFFORT", "low"))
+    # Empty: the default model of the user's Codex account
+    codex_model: str = Field(default_factory=lambda: os.getenv("CODEX_MODEL", ""))
     llm_timeout: int = Field(default_factory=lambda: int(os.getenv("LLM_TIMEOUT", "600")))
     llm_max_retries: int = Field(default_factory=lambda: int(os.getenv("LLM_MAX_RETRIES", "2")))
 

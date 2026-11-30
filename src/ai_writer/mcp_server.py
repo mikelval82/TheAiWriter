@@ -5,6 +5,7 @@ references, citation checks and document verification.
 
 Claude Code starts it with ``uv run`` from the plugin folder; its working directory
 is the folder where the student opened Claude, which is the document folder.
+Codex starts it in the plugin folder instead, so its skills call ``usar_carpeta``.
 """
 
 import contextlib
@@ -25,8 +26,38 @@ from ai_writer.evidencia import Fuente
 from ai_writer.hallazgos import Propuesta, Seleccion
 from ai_writer.library import PROJECT_FILE, LibraryError, Project
 from ai_writer.reglas_convocatoria import Value
+from config.settings import settings
 
 server = MCPServer("theaiwriter")
+
+
+# Codex starts plugin servers in the plugin folder and does not say where the user
+# works, so its skills call `usar_carpeta` first.
+_chosen_folder: Path | None = None
+NO_FOLDER = (
+    "Falta la carpeta de trabajo: llama antes a `usar_carpeta` con la ruta absoluta "
+    "de la carpeta en la que trabaja el usuario."
+)
+FOLDER_FREE_TOOLS = {"usar_carpeta", "diagnostico", "probar_claude", "colecciones_zotero"}
+
+
+def _needs_folder() -> bool:
+    return (
+        _chosen_folder is None
+        and os.getenv("THEAIWRITER_CLIENTE") == "codex"
+        and not os.getenv("CLAUDE_PROJECT_DIR")
+    )
+
+
+def _for_codex(value):
+    """Name the steps as Codex skills: `theaiwriter:corregir` instead of `/theaiwriter:corregir`."""
+    if isinstance(value, str):
+        return value.replace("/theaiwriter:", "theaiwriter:")
+    if isinstance(value, dict):
+        return {key: _for_codex(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_for_codex(item) for item in value]
+    return value
 
 
 def tool(function):
@@ -34,15 +65,42 @@ def tool(function):
 
     @functools.wraps(function)
     def quiet(*args, **kwargs):
+        if function.__name__ not in FOLDER_FREE_TOOLS and _needs_folder():
+            return NO_FOLDER if function.__annotations__.get("return") is str else {"error": NO_FOLDER}
         with contextlib.redirect_stdout(sys.stderr):
-            return function(*args, **kwargs)
+            result = function(*args, **kwargs)
+        return _for_codex(result) if os.getenv("THEAIWRITER_CLIENTE") == "codex" else result
 
     server.tool()(quiet)
     return quiet
 
 
 def _document_folder() -> Path:
+    if _chosen_folder is not None:
+        return _chosen_folder
     return Path(os.getenv("CLAUDE_PROJECT_DIR") or os.getcwd())
+
+
+@tool
+def usar_carpeta(ruta: str) -> dict:
+    """Fija la carpeta de trabajo del usuario (ruta absoluta). En Codex se llama antes que nada.
+
+    Devuelve también los avisos pendientes del juez o del revisor, que en Claude Code
+    entrega un hook.
+    """
+    from ai_writer.avisos import pop_notices
+
+    global _chosen_folder
+    folder = Path(ruta).expanduser()
+    if not folder.is_absolute() or not folder.is_dir():
+        return {"error": f"La ruta {ruta!r} no es una carpeta absoluta que exista."}
+    _chosen_folder = folder.resolve()
+    is_document = (_chosen_folder / PROJECT_FILE).exists()
+    return {
+        "carpeta": str(_chosen_folder),
+        "es_un_documento": is_document,
+        "avisos": pop_notices(_chosen_folder) if is_document else [],
+    }
 
 
 def _error(error: LibraryError) -> dict:
@@ -51,7 +109,7 @@ def _error(error: LibraryError) -> dict:
 
 @tool
 def diagnostico() -> dict:
-    """Informa de dónde corre el plugin: sistema, Python, carpetas y si `claude` está disponible."""
+    """Informa de dónde corre el plugin: sistema, Python, carpetas y con qué programa juzga."""
     from ai_writer.exportacion import pandoc_executable
     from ai_writer.zotero import Zotero, default_index_dir
 
@@ -73,13 +131,17 @@ def diagnostico() -> dict:
         "zotero": found,
         "indice_de_pasajes": str(default_index_dir()),
         "claude_en_path": shutil.which("claude"),
+        "codex_en_path": shutil.which(settings.ai.codex_bin),
+        "juez_y_revisor": settings.ai.llm_backend,
         "pandoc": pandoc_executable(),
     }
 
 
 @tool
 def probar_claude() -> dict:
-    """Lanza `claude -p` con haiku y devuelve si responde con la cuenta del usuario."""
+    """Hace una llamada breve con el programa del juez (Claude o Codex) y la cuenta del usuario."""
+    if settings.ai.llm_backend == "codex":
+        return _probar_codex()
     claude = shutil.which("claude")
     if claude is None:
         return {"ok": False, "error": "claude no está en el PATH del servidor"}
@@ -114,6 +176,20 @@ def probar_claude() -> dict:
     }
 
 
+def _probar_codex() -> dict:
+    from ai_writer.llm import LLMError, LLMRequest
+    from ai_writer.llm.backends.codex_cli import CodexBackend
+
+    start = time.monotonic()
+    try:
+        response = CodexBackend().complete(
+            LLMRequest(system="", user="Responde solo: ok", model="", max_tokens=16, temperature=0, timeout=120)
+        )
+    except LLMError as error:
+        return {"ok": False, "programa": "codex", "error": str(error)[-500:]}
+    return {"ok": True, "programa": "codex", "respuesta": response.text, "segundos": round(time.monotonic() - start, 1)}
+
+
 @tool
 def crear_documento(
     tipo: str,
@@ -122,7 +198,8 @@ def crear_documento(
     colecciones: list[str] | None = None,
 ) -> dict:
     """Crea `proyecto.yaml` y las carpetas materiales/, borrador/, informes/ y exportacion/.
-    `tipo` acepta «perspectiva», «resultados» o «convocatoria». Resultados añade resultados/
+    `tipo` acepta «perspectiva», «resultados» o «convocatoria»; `idioma` es un código como
+    «es» o «en». Resultados añade resultados/
     y analisis/; convocatoria añade convocatoria/ y materiales/equipo.md.
     Las colecciones se validan contra Zotero;
     sin colecciones, el documento usa todas las obras."""
