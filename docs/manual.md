@@ -161,4 +161,5 @@ El juez y el revisor se equivocan a veces. Toma lo que señalan como una lista d
 | El informe dice «desactualizado» | El borrador ha cambiado. Pasa `/theaiwriter:comprobar` |
 | Una obra no aparece en las búsquedas | Mira que tenga el PDF en Zotero y pide `/theaiwriter:diagnostico actualiza el índice` |
 | Claude dice que una cita está bloqueada | La clave no existe o está fuera de tus colecciones: añade la obra en Zotero o usa `[@?]` |
+| En Codex no aparecen las herramientas de theaiwriter | La primera vez tardan unos minutos. Cierra y abre Codex. Si sigue igual, borra la carpeta `.venv` dentro de `~/.codex/plugins/cache/theaiwriter/theaiwriter/<versión>/` y vuelve a abrirlo |
 | Quieres la última versión | `claude plugin marketplace update theaiwriter`, luego `claude plugin update theaiwriter@theaiwriter`, y reinicia Claude Code |
