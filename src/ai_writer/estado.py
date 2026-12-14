@@ -71,9 +71,15 @@ def _next_action(
         }
 
     if missing:
+        interviews = {
+            "materiales/abstract.md": "Te hará las preguntas del abstract, una a una, y escribirá tus respuestas.",
+            "materiales/equipo.md": "Te preguntará por el equipo y los recursos, y escribirá tus respuestas.",
+        }
+        if missing[0] in interviews:
+            return navigation(ESCRIBIR, interviews[missing[0]],
+                              (f"Completar {missing[0]} a mano", "Escribir debajo de cada pregunta."),
+                              ("/theaiwriter:ayuda materiales", "Ver qué materiales admite el proyecto."))
         reason = {
-            "materiales/abstract.md": "Responde a las preguntas sobre tu estudio o idea.",
-            "materiales/equipo.md": "Describe el equipo y los recursos de la propuesta.",
             "convocatoria/*.pdf": "Añade los PDF oficiales en convocatoria/.",
             "salidas del análisis": "Añade una tabla, una salida de texto o un cuaderno con salidas guardadas.",
         }[missing[0]]

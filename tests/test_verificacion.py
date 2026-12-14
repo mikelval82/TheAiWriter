@@ -44,7 +44,7 @@ class Judge:
 
 @pytest.fixture
 def draft(document):  # noqa: F811
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     (document / DRAFT).write_text(DRAFT_TEXT, encoding="utf-8")
     return document
 
@@ -92,7 +92,7 @@ def test_perspective_has_no_figure_check(draft, monkeypatch):
 
 @pytest.mark.parametrize("figure", ["0,943", "0,953"])
 def test_results_document_checks_and_reports_own_figures(document, figure):  # noqa: F811
-    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"], confirmado=True)
     (document / DRAFT).write_text(f"## Resultados\nLa precisión fue {figure}.", encoding="utf-8")
     (document / "resultados/metricas.csv").write_text("modelo,valor\nA,0.943\n", encoding="utf-8")
     data = verificacion.check_document(document)
@@ -312,7 +312,7 @@ def test_cli_dispatches_document_verification(tmp_path, monkeypatch, capsys):
 
 @pytest.mark.parametrize("kind", ["perspectiva", "resultados"])
 def test_other_kinds_have_no_call_checks(document, kind):  # noqa: F811
-    mcp_server.crear_documento(kind, "T")
+    mcp_server.crear_documento(kind, "T", confirmado=True)
     (document / DRAFT).write_text("## Motivación\nUna idea.", encoding="utf-8")
     data = verificacion.check_document(document)
     for report in (data, verificacion.overview(data)):
@@ -325,7 +325,7 @@ def test_call_verification_with_and_without_valid_ficha(document, state):  # noq
     from tests.fake_zotero import make_pdf
     from tests.test_convocatoria import QUOTE, SOURCE, save_ficha
 
-    mcp_server.crear_documento("convocatoria", "T")
+    mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     (document / DRAFT).write_text("## Motivación\n[PENDIENTE: datos del equipo]", encoding="utf-8")
     if state != "absent":
         make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])

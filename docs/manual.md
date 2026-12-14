@@ -61,8 +61,8 @@ Reinicia Claude Code y escribe `/theaiwriter:diagnostico` (en Codex, pide «usa 
 
 ## Uso, paso a paso
 
-1. **Crea el documento.** Abre Claude Code en una carpeta vacía y escribe `/theaiwriter:nuevo` con tu idea. Te propone título, tipo, idioma y colección; contesta «vale» o di qué cambias.
-2. **Rellena los materiales.** Contesta las preguntas de `materiales/abstract.md` y añade los archivos de tu tipo de documento. `/theaiwriter:estado` te dice lo que falta.
+1. **Crea el documento.** Abre Claude Code en una carpeta vacía y escribe `/theaiwriter:nuevo` con tu idea. Te pregunta título, tipo, idioma y colección, con una propuesta para cada uno, y no crea nada hasta que contestas.
+2. **Contesta las preguntas y añade los materiales.** Al terminar `nuevo` (o al empezar `escribir`), Claude te hace las cuatro preguntas del abstract de una en una y escribe tus respuestas en `materiales/abstract.md`; en una convocatoria, también las del equipo. Añade los archivos de tu tipo de documento. `/theaiwriter:estado` te dice lo que falta.
 3. **Escribe.** En un estudio con resultados propios, usa primero `/theaiwriter:hallazgos` para revisar los hallazgos. Luego `/theaiwriter:escribir con pausa` deja el plan en `borrador/plan.md` y espera. Léelo, pide cambios y contesta «aprobado». Al acabar comprueba el borrador.
 4. **Lee la comprobación y corrige.** Las comprobaciones sin modelo salen al momento. El juez tarda unos minutos y Claude te avisa en tu siguiente mensaje. Mira las frases tergiversadas, no apoyadas y parciales, y usa `/theaiwriter:corregir`. Después, `/theaiwriter:comprobar` vuelve a juzgar las frases cambiadas.
 5. **Revisa por criterios.** `/theaiwriter:revisar`, o con el nombre de una revista y sus normas en `revista/`. Si hay ficha de criterios, te la enseña y espera tu «sí».

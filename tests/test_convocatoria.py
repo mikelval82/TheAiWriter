@@ -59,7 +59,7 @@ def official(tmp_path, ficha):
 def test_official_limit_mismatch_reaches_the_document_report(document, ficha):  # noqa: F811
     from ai_writer import mcp_server, verificacion
 
-    mcp_server.crear_documento("convocatoria", "T")
+    mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     quote = "La memoria admite un máximo de 20 páginas"
     make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE + "\n" + quote)])
     ficha["limites"].update(paginas=25, fuente={**SOURCE, "cita": quote})
@@ -180,7 +180,7 @@ def test_call_reports_empty_required_sections_separately(ficha):
 def test_estado_guides_to_ficha_and_then_to_a_fresh_check(document, ficha):  # noqa: F811
     from ai_writer import mcp_server, verificacion
 
-    mcp_server.crear_documento("convocatoria", "T")
+    mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])
     for name in ("abstract.md", "equipo.md"):
         (document / "materiales" / name).write_text("Datos de la propuesta.", encoding="utf-8")
@@ -207,7 +207,7 @@ MODALITY_QUOTE = (
 def modal_call(document, ficha):  # noqa: F811
     from ai_writer import mcp_server, verificacion
 
-    mcp_server.crear_documento("convocatoria", "T")
+    mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     make_pdf(document / "convocatoria/instrucciones.pdf",
              [("Instructions", QUOTE), ("Límites de la memoria", MODALITY_QUOTE)])
     fuente = {**SOURCE, "pagina": 2, "cita": MODALITY_QUOTE}
@@ -721,7 +721,7 @@ def test_journal_text_and_confirmation(document):  # noqa: F811
     from ai_writer.convocatoria import ficha_text
     from tests.test_revisor import save_journal
 
-    mcp_server.crear_documento("perspectiva", "T")
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
     save_journal(document, confirmed=False)
     path = document / "revista/ficha.yaml"
     before = path.read_text(encoding="utf-8")

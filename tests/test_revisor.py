@@ -81,7 +81,7 @@ def test_perspective_uses_generic_criteria_in_one_call(draft):  # noqa: F811
 
 
 def test_results_have_their_own_generic_criteria(document):  # noqa: F811
-    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"], confirmado=True)
     (document / verificacion.DRAFT).write_text("## Resultados\nLa precisión fue 0,95.")
     origin, criteria = revisor.review_criteria(document)
     assert origin == "genéricos (resultados)"
@@ -97,7 +97,7 @@ def test_results_have_their_own_generic_criteria(document):  # noqa: F811
 
 @pytest.mark.parametrize("kind", ["perspectiva", "resultados"])
 def test_confirmed_journal_supplies_checked_criteria(document, kind):  # noqa: F811
-    mcp_server.crear_documento(kind, "T")
+    mcp_server.crear_documento(kind, "T", confirmado=True)
     journal = save_journal(document)
     (document / verificacion.DRAFT).write_text("## Introducción\nUna propuesta.")
     origin, criteria = revisor.review_criteria(document)
@@ -153,7 +153,7 @@ def test_journal_sources_stay_inside_journal_pdfs(draft, filename):  # noqa: F81
 
 
 def test_call_uses_its_ficha_and_conformity_summary(document, ficha):  # noqa: F811
-    mcp_server.crear_documento("convocatoria", "T")
+    mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])
     save_ficha(document, ficha)
     assert mcp_server.confirmar_ficha()["confirmada"]
@@ -175,7 +175,7 @@ def test_call_uses_its_ficha_and_conformity_summary(document, ficha):  # noqa: F
 
 @pytest.fixture
 def proposal(document, ficha):  # noqa: F811
-    mcp_server.crear_documento("convocatoria", "Memoria de prueba")
+    mcp_server.crear_documento("convocatoria", "Memoria de prueba", confirmado=True)
     make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])
     save_ficha(document, ficha)
     assert mcp_server.confirmar_ficha()["confirmada"]
@@ -253,7 +253,7 @@ def test_proposal_review_rejects_ungrounded_or_incomplete_findings(proposal):
 def test_call_requires_a_confirmed_ficha_with_criteria(
     document, ficha, state, message  # noqa: F811
 ):
-    mcp_server.crear_documento("convocatoria", "T")
+    mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     if state != "absent":
         make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])
         if state == "empty":

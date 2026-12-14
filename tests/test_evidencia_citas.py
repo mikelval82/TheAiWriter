@@ -14,7 +14,7 @@ from tests.test_zotero_tools import document  # noqa: F401
 
 
 def test_supported_claim_exposes_a_verified_passage_and_fragment(document):  # noqa: F811
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     path = document / verificacion.DRAFT
     path.write_text("## Discusión\n\nLos chatbots dependen de sus condiciones [@smith2020empathy].")
 
@@ -48,7 +48,7 @@ def test_supported_claim_exposes_a_verified_passage_and_fragment(document):  # n
 
 
 def test_a_positive_verdict_needs_a_passage_from_the_cited_work(document):  # noqa: F811
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     (document / verificacion.DRAFT).write_text("Los chatbots son útiles [@smith2020empathy].")
 
     class WrongPassage(Judge):
@@ -64,7 +64,7 @@ def test_a_positive_verdict_needs_a_passage_from_the_cited_work(document):  # no
 
 
 def test_no_support_keeps_the_passages_consulted(document):  # noqa: F811
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     (document / verificacion.DRAFT).write_text("Los chatbots son útiles [@smith2020empathy].")
 
     class NoSupport(Judge):
@@ -82,7 +82,7 @@ def test_no_support_keeps_the_passages_consulted(document):  # noqa: F811
 
 
 def test_a_pdf_change_only_invalidates_verdicts_using_that_pdf(document, library):  # noqa: F811
-    mcp_server.crear_documento("perspectiva", "T")
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
     (document / verificacion.DRAFT).write_text(
         "## Introducción\n\nLos chatbots son útiles [@smith2020empathy].\n\n"
         "Los robots navegan [@lee2021robots]."
@@ -121,7 +121,7 @@ def test_two_attachments_with_same_name_keep_separate_zotero_links(library, tmp_
 
 
 def test_sources_to_review_distinguish_literature_from_own_results(document):  # noqa: F811
-    mcp_server.crear_documento("resultados", "T")
+    mcp_server.crear_documento("resultados", "T", confirmado=True)
     (document / verificacion.DRAFT).write_text(
         "# T\n\n## 1. Introducción\n\nLos ensayos en humanos demuestran un efecto de dos años.\n\n"
         "La prevalencia fue del 38%.\n\nEste dato requiere otra fuente [@?].\n\n"

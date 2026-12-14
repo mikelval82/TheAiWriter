@@ -13,7 +13,7 @@ from tests.test_zotero_tools import document  # noqa: F401
 
 @pytest.fixture
 def study(document):  # noqa: F811
-    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"], confirmado=True)
     (document / "materiales/abstract.md").write_text("Comparamos dos grupos.")
     (document / "resultados/tasas.csv").write_text("grupo,tasa\ncontrol,42%\ntratamiento,18%\n")
     write_notebook(document / "analisis/estudio.ipynb")
@@ -113,7 +113,7 @@ Un hallazgo reutilizado. <!-- hallazgo:2 -->
 
 
 def test_number_check_still_reads_legacy_results_until_register_is_used(document):  # noqa: F811
-    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("resultados", "T", colecciones=["Empatía"], confirmado=True)
     (document / "materiales/abstract.md").write_text("Comparamos dos grupos.")
     (document / "resultados/tasas.csv").write_text("grupo,tasa\ncontrol,42%\n")
     (document / verificacion.DRAFT).write_text("## Resultados\nLa tasa fue del 42%.")

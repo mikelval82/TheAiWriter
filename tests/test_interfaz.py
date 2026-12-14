@@ -72,9 +72,11 @@ def test_guided_materials_are_empty_until_answered(document, kind, question):  #
     assert status["tipo"] == kind
     assert status["titulo"] == "T"
     assert status["motivo_siguiente"]
-    assert status["alternativas"][0]["accion"] == "/theaiwriter:ayuda materiales"
+    assert status["alternativas"][0]["accion"] == "Completar materiales/abstract.md a mano"
+    assert status["alternativas"][1]["accion"] == "/theaiwriter:ayuda materiales"
     assert status["materiales"]["materiales/abstract.md"] == "plantilla"
-    assert status["siguiente"] == "Completar materiales/abstract.md"
+    assert status["siguiente"] == "/theaiwriter:escribir"
+    assert "preguntas del abstract" in status["motivo_siguiente"]
     if kind == "convocatoria":
         assert is_template(document / "materiales/equipo.md")
         assert status["materiales"] == {"materiales/abstract.md": "plantilla",
@@ -104,7 +106,7 @@ def test_extra_materials_in_subfolders(document, kind, extra):  # noqa: F811
     Project.create(document, tipo=kind, titulo="T")
     (document / "materiales/abstract.md").write_text("Idea.")
     if kind == "convocatoria":
-        assert mcp_server.estado_documento()["siguiente"] == "Completar materiales/equipo.md"
+        assert "equipo" in mcp_server.estado_documento()["motivo_siguiente"]
         (document / "materiales/equipo.md").write_text("Equipo conocido.")
     status = mcp_server.estado_documento()
     key = "salidas del análisis" if kind == "resultados" else "convocatoria/*.pdf"
@@ -174,7 +176,7 @@ def test_next_step_follows_report_priority(ready, verdict, figures, missing, rev
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:comprobar"
     (ready / "materiales/abstract.md").unlink()
     assert mcp_server.estado_documento()["materiales"]["materiales/abstract.md"] == "falta"
-    assert mcp_server.estado_documento()["siguiente"] == "Completar materiales/abstract.md"
+    assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:escribir"
 
 
 def test_status_reports_running_and_interrupted_jobs(ready, monkeypatch):

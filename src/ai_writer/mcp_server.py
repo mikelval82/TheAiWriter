@@ -75,6 +75,10 @@ def tool(function):
     return quiet
 
 
+# Works that searches have returned in this session, by document folder
+_seen_works: dict[str, set[str]] = {}
+
+
 def _document_folder() -> Path:
     if _chosen_folder is not None:
         return _chosen_folder
@@ -196,8 +200,11 @@ def crear_documento(
     titulo: str,
     idioma: str = "es",
     colecciones: list[str] | None = None,
+    confirmado: bool = False,
 ) -> dict:
     """Crea `proyecto.yaml` y las carpetas materiales/, borrador/, informes/ y exportacion/.
+    `confirmado` solo es verdadero si el usuario ha contestado, en un mensaje posterior a
+    tus preguntas, al título, el tipo, el idioma y las colecciones; si no, no crea nada.
     `tipo` acepta «perspectiva», «resultados» o «convocatoria»; `idioma` es un código como
     «es» o «en». Resultados añade resultados/
     y analisis/; convocatoria añade convocatoria/ y materiales/equipo.md.
@@ -205,6 +212,13 @@ def crear_documento(
     sin colecciones, el documento usa todas las obras."""
     from ai_writer.consulta import open_index, scope
 
+    if not confirmado:
+        return {
+            "creado": False,
+            "aviso": "No se ha creado nada. Pregunta al usuario el título, el tipo, el idioma y "
+            "las colecciones, con tu propuesta, y termina tu turno. Llama de nuevo con "
+            "`confirmado` a verdadero cuando haya contestado.",
+        }
     folder = _document_folder()
     try:
         project = Project.create(
@@ -420,10 +434,11 @@ def colecciones_zotero() -> dict:
 
 
 @tool
-def estado_indice(actualizar: bool = False) -> dict:
+def estado_indice(actualizar: bool = False, listar: bool = False) -> dict:
     """Cuántas obras del documento (o de todo Zotero, fuera de un documento) tienen PDF y
     están indexadas. Con `actualizar`, indexa las pendientes: no gasta llamadas a Claude,
-    pero la primera vez descarga el modelo de búsqueda y tarda unos segundos por PDF."""
+    pero la primera vez descarga el modelo de búsqueda y tarda unos segundos por PDF.
+    Con `listar`, añade `obras_con_pdf`: la clave, el título y el año de cada obra citable."""
     try:
         index, _, allowed = _zotero_document()
         done = index.update(allowed) if actualizar else None
@@ -432,6 +447,11 @@ def estado_indice(actualizar: bool = False) -> dict:
         return _error(error)
     works = [w for w in index.zotero.works() if allowed is None or w.item_key in allowed]
     status["obras_sin_pdf"] = [f"{w.title} ({w.year or 's. f.'})" for w in works if not w.pdfs][:50]
+    if listar:
+        status["obras_con_pdf"] = [
+            {"clave": index.keys[w.item_key], "titulo": w.title, "año": w.year}
+            for w in works if w.pdfs and w.item_key in index.keys
+        ]
     if done is not None:
         status["actualizacion"] = done
     return status
@@ -446,10 +466,13 @@ def buscar_pasajes(
     que usarían. Cada resultado trae `id` (para `leer_pasaje`), la `clave` con la que se
     cita, `[@clave]`, la sección, las páginas y el texto literal. `claves` limita la
     búsqueda a esas obras; `por_obra` es el máximo de pasajes de una misma obra.
+    `cobertura` cuenta las obras distintas que han salido en esta sesión: las nuevas de esta
+    búsqueda, las vistas y las de la colección que aún no han salido.
     Cita solo lo que hayas leído aquí o en `leer_pasaje`."""
     try:
         index, project, allowed = _zotero_document()
         indexed = index.update(allowed) if index.pending(allowed) else None
+        citable = index.status(allowed)["con_pdf"]
         if claves:
             wanted = {index.work_of(key.lstrip("@")) for key in claves} - {None}
             allowed = {w.item_key for w in wanted if allowed is None or w.item_key in allowed}
@@ -460,7 +483,16 @@ def buscar_pasajes(
         from ai_writer.consulta import record
 
         record(_document_folder(), consulta, [r["id"] for r in results])
-    answer = {"consulta": consulta, "resultados": results}
+    seen = _seen_works.setdefault(str(_document_folder()), set())
+    found = {r["clave"] for r in results}
+    new = found - seen
+    seen |= found
+    answer = {
+        "consulta": consulta,
+        "resultados": results,
+        "cobertura": {"obras_nuevas": len(new), "obras_vistas": len(seen),
+                      "sin_ver": max(citable - len(seen), 0)},
+    }
     if indexed:
         answer["indexadas_ahora"] = len(indexed["indexadas"])
     return answer

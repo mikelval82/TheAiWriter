@@ -33,13 +33,13 @@ def test_collections_and_document_on_zotero(document):
     assert listed["colecciones"] == [{"ruta": "Empatía", "obras": 1, "con_pdf": 1}]
 
     assert "No hay ninguna" in mcp_server.crear_documento(
-        "perspectiva", "T", colecciones=["Nada"])["error"]
-    created = mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+        "perspectiva", "T", colecciones=["Nada"], confirmado=True)["error"]
+    created = mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     assert (created["obras"], created["con_pdf"], created["pendientes"]) == (1, 1, 1)
 
 
 def test_search_indexes_on_first_use_and_stays_in_the_collections(document):
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     found = mcp_server.buscar_pasajes("lidar robot outcomes")
     assert found["indexadas_ahora"] == 1
     assert {r["clave"] for r in found["resultados"]} == {"smith2020empathy"}
@@ -48,10 +48,13 @@ def test_search_indexes_on_first_use_and_stays_in_the_collections(document):
 
     status = mcp_server.estado_indice()
     assert (status["indexadas"], status["pendientes"], status["obras_sin_pdf"]) == (1, 0, [])
+    assert "obras_con_pdf" not in status
+    listed = mcp_server.estado_indice(listar=True)["obras_con_pdf"]
+    assert [w["clave"] for w in listed] == ["smith2020empathy"]
 
 
 def test_reading_is_recorded_for_the_judge(document):
-    mcp_server.crear_documento("perspectiva", "T")
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
     first = mcp_server.buscar_pasajes("survey conditions", n=1)["resultados"][0]
     around = mcp_server.leer_pasaje(first["id"])
     assert first["id"] in [p["id"] for p in around["pasajes"]]
@@ -78,7 +81,7 @@ def test_markup_of_zotero_titles_becomes_latex():
 
 
 def test_live_citations_use_the_keys_zotero_has(document, monkeypatch):
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     draft = document / consulta.DRAFT
     text = "Una [@smith2020empathy, p. 4; @lee2021robots]. Otra [-@smith2020empathy.] y a@smith2020empathy.org [@?].\n"
     draft.write_text(text, encoding="utf-8")
@@ -101,7 +104,7 @@ def test_live_citations_use_the_keys_zotero_has(document, monkeypatch):
 
 
 def test_reference_and_bibliography_come_from_zotero(document):
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     reference = mcp_server.referencia("@smith2020empathy")
     assert reference["titulo"] == "Empathy in chatbots" and reference["en_el_documento"]
     assert reference["bibtex"].startswith("@article{smith2020empathy,")
@@ -120,7 +123,7 @@ def test_hook_blocks_citations_that_are_not_in_the_collections(document):
     import sys
     from pathlib import Path
 
-    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"])
+    mcp_server.crear_documento("perspectiva", "T", colecciones=["Empatía"], confirmado=True)
     draft = document / "borrador" / "documento.md"
 
     def run_hook():
@@ -196,8 +199,7 @@ def test_create_results_document_and_its_folders(document):
     from ai_writer.library import Project
 
     created = mcp_server.crear_documento(
-        "resultados", "Resultados propios", colecciones=["Empatía"]
-    )
+        "resultados", "Resultados propios", colecciones=["Empatía"], confirmado=True)
     assert "error" not in created
     assert Project.load(document).tipo == "resultados"
     for sub in ("materiales", "borrador", "informes", "exportacion", "resultados", "analisis"):
@@ -206,7 +208,7 @@ def test_create_results_document_and_its_folders(document):
 
 @pytest.mark.parametrize("kind", ["desconocido"])
 def test_document_tools_reject_unsupported_kinds(document, kind):
-    assert "Datos no válidos" in mcp_server.crear_documento(kind, "T")["error"]
+    assert "Datos no válidos" in mcp_server.crear_documento(kind, "T", confirmado=True)["error"]
     assert not (document / "proyecto.yaml").exists()
 
 
@@ -223,7 +225,7 @@ def test_tools_work_outside_a_document(document):
 def test_create_call_document_and_team_template(document):
     from ai_writer.library import Project
 
-    created = mcp_server.crear_documento("convocatoria", "Memoria", colecciones=["Empatía"])
+    created = mcp_server.crear_documento("convocatoria", "Memoria", colecciones=["Empatía"], confirmado=True)
     assert "error" not in created
     assert Project.load(document).tipo == "convocatoria"
     assert (document / "convocatoria").is_dir()
@@ -237,7 +239,7 @@ def test_create_call_preserves_existing_team_notes(document):
     path = document / "materiales/equipo.md"
     path.parent.mkdir()
     path.write_text("Datos del usuario", encoding="utf-8")
-    mcp_server.crear_documento("convocatoria", "Memoria")
+    mcp_server.crear_documento("convocatoria", "Memoria", confirmado=True)
     assert path.read_text(encoding="utf-8") == "Datos del usuario"
 
 
@@ -245,7 +247,7 @@ def test_create_call_preserves_existing_team_notes(document):
 def test_writing_guide_matches_document_kind(document, kind):
     from importlib.resources import files
 
-    mcp_server.crear_documento(kind, "T")
+    mcp_server.crear_documento(kind, "T", confirmado=True)
     guide = mcp_server.guia_escritura()
     resource = files("ai_writer").joinpath("guias", f"{kind}.md")
     assert resource.is_file()
@@ -257,3 +259,19 @@ def test_writing_guide_matches_document_kind(document, kind):
 def test_guide_and_call_check_require_a_document(document):
     assert "falta proyecto.yaml" in mcp_server.guia_escritura()["error"]
     assert "falta proyecto.yaml" in mcp_server.comprobar_ficha()["error"]
+
+
+def test_crear_documento_waits_for_the_user(document):
+    answer = mcp_server.crear_documento("perspectiva", "T")
+    assert answer["creado"] is False and "Pregunta al usuario" in answer["aviso"]
+    assert not (document / "proyecto.yaml").exists()
+
+
+def test_search_counts_the_works_it_has_seen(document, monkeypatch):
+    monkeypatch.setattr(mcp_server, "_seen_works", {})
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    first = mcp_server.buscar_pasajes("lidar robot outcomes")["cobertura"]
+    again = mcp_server.buscar_pasajes("lidar robot outcomes")["cobertura"]
+    assert first["obras_nuevas"] == first["obras_vistas"] >= 1
+    assert again["obras_nuevas"] == 0 and again["obras_vistas"] == first["obras_vistas"]
+    assert again["sin_ver"] == mcp_server.estado_indice()["con_pdf"] - again["obras_vistas"]

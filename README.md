@@ -30,8 +30,7 @@ codex plugin marketplace add mikelval82/TheAiWriter
 codex plugin add theaiwriter@theaiwriter
 ```
 
-Para actualizar en Codex: `codex plugin marketplace upgrade theaiwriter`, luego vuelve a ejecutar
-`codex plugin add theaiwriter@theaiwriter`.
+Para actualizar en Codex: `codex plugin marketplace upgrade theaiwriter`.
 
 La primera vez que se indexan o buscan pasajes se descarga el modelo de búsqueda, que ocupa unos
 cientos de MB. Después se calcula la búsqueda en el ordenador.
@@ -42,11 +41,12 @@ Abre Claude Code en la carpeta donde vas a escribir el documento.
 
 El camino tiene cinco pasos: **nuevo → escribir → comprobar → revisar → exportar**.
 
-1. `/theaiwriter:nuevo`: elige tipo, título, idioma y colecciones de Zotero. Una colección incluye
+1. `/theaiwriter:nuevo`: te pregunta tipo, título, idioma y colecciones de Zotero, con una
+   propuesta para cada uno, y no crea nada hasta que contestas. Una colección incluye
    sus subcolecciones; sin elegir ninguna se usa todo Zotero. Crea `proyecto.yaml`, `materiales/`,
    `borrador/`, `informes/` y `exportacion/`, y prepara el índice de pasajes. Hay tres tipos:
-   perspectiva, resultados y convocatoria. `materiales/abstract.md` trae preguntas según el tipo;
-   completa las respuestas antes de escribir. Resultados añade `resultados/` (CSV y figuras) y
+   perspectiva, resultados y convocatoria. `materiales/abstract.md` trae cuatro preguntas según el tipo;
+   al terminar, `nuevo` te las hace una a una y escribe tus respuestas (o lo hace `escribir`). Resultados añade `resultados/` (CSV y figuras) y
    `analisis/` (código); convocatoria añade `convocatoria/` (PDF oficiales) y `materiales/equipo.md`.
 2. `/theaiwriter:escribir`: Claude lee `guia_escritura`, explora los artículos, deja el plan en
    `borrador/plan.md` y escribe `borrador/documento.md`, consultando pasajes por sección. En
