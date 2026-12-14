@@ -54,7 +54,7 @@ def test_citations_quotes_and_bibliography_without_llm(draft):
     assert data["citas"] == {
         "validas": ["smith2020empathy"], "desconocidas": ["nadie2000"],
         "fuera_de_las_colecciones": ["lee2021robots"], "sin_pdf": [], "mal_formadas": [], "pendientes": 1,
-        "en_coleccion": 1, "sin_citar": [],
+        "en_coleccion": 1, "sin_citar": [], "misma_obra": [], "version_no_preferida": [],
     }
     found, altered = data["citas_literales"]
     assert found["encontrada_en"] == "smith2020empathy"
@@ -358,3 +358,28 @@ def test_call_verification_with_and_without_valid_ficha(document, state):  # noq
         for label in ("2 de 2 requisitos", "Confirmada:", "Impacto", "Orden:", "Extensión:",
                       "Campos", "Pendientes: 1", "[PENDIENTE: datos del equipo]"):
             assert label in report
+
+
+def test_a_grouped_citation_is_judged_work_by_work(document):  # noqa: F811
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    (document / DRAFT).write_text(
+        "# T\n\n## Intro\n\nLos robots y los chatbots se estudian mucho "
+        "[@smith2020empathy; @lee2021robots].\n", encoding="utf-8")
+
+    class ByWork:
+        def complete_json(self, system, user):
+            rows = []
+            for block in user.split("\n\n["):
+                if "] Frase:" not in block:
+                    continue
+                n = int(block.lstrip("[").split("]")[0])
+                work = block.split("Obra citada: ")[1].split(" ")[0]
+                passage = block.split("Pasajes de la obra:\n  [")[1].split("]")[0]
+                good = work == "smith2020empathy"
+                rows.append({"n": n, "veredicto": "apoyada" if good else "no_apoyada",
+                             "motivo": "m", "pasaje": passage if good else None})
+            return {"veredictos": rows}
+
+    data = verificacion.run_judge(document, ByWork())
+    verdicts = {e["clave"]: e["veredicto"] for e in data["apoyo"]}
+    assert verdicts == {"smith2020empathy": "apoyada", "lee2021robots": "no_apoyada"}

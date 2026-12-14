@@ -135,11 +135,18 @@ En `informes/hallazgos.sqlite` se guardan las propuestas y las decisiones. Consu
 
 En `informes/` hay también archivos internos que no hace falta abrir: `consultas.json`, `avisos.json`, los `.json` de cada informe y los `.log`. El índice de pasajes está en `Documentos/TheAIWriter/indice`.
 
+## Cómo cita
+
+- Una afirmación de contexto o de consenso lleva todas las obras de tu colección que la sostienen, normalmente de 2 a 4, y el juez comprueba cada una por separado. Si cada obra aporta una parte, la frase se parte.
+- En la Discusión, tu resultado se compara con cada obra que tenga resultados comparables: coincide, discrepa o no es comparable. Los contrarios no se omiten.
+- El plan dice cuántas obras prevé citar frente a un rango orientativo (resultados, 25 a 50; perspectiva, 30 a 60; convocatoria, 15 a 40). Si la ficha de la revista fija un máximo, manda ese. Si se queda por debajo, explica por qué: nunca se añaden citas para llegar a un número.
+- En colecciones de más de 30 obras, Claude mira primero el catálogo de títulos y dirige las búsquedas a las del tema. El plan termina con las obras que no usa y por qué.
+
 ## Qué comprueba y hasta dónde
 
 | Comprobación | Usa un modelo | Qué mira |
 | --- | --- | --- |
-| Citas | No | Que la obra exista en Zotero y esté en tus colecciones, y cuáles no has citado |
+| Citas | No | Que la obra exista en Zotero y esté en tus colecciones, cuáles no has citado y si citas dos veces la misma obra (preprint y publicada, o importada dos veces) |
 | Citas literales | No | Que lo que va entre «» esté palabra por palabra en el PDF (6 palabras o más) |
 | Frases sin cita | No | Las que parecen hablar de una obra y no la citan. Avisa de más y puede saltarse alguna |
 | Hallazgos del estudio | No | Coteja las frases vinculadas con lo aprobado y señala cifras sin vínculo en la prosa de Resultados, incluidos los enteros |

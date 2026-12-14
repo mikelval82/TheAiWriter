@@ -118,10 +118,17 @@ def check_citations(text: str, index: PassageIndex, allowed: set[str] | None) ->
             report["validas"].append(key)
             if not index.passages_of(key):
                 report["sin_pdf"].append(key)  # nothing to check its sentences against
+    repeated = index.duplicates(allowed)
+    valid = set(report["validas"])
+    report["misma_obra"] = sorted(f"{key} = {best}" for key, best in repeated.items()
+                                  if key in valid and best in valid)
+    report["version_no_preferida"] = sorted(f"{key} (mejor {best})" for key, best in repeated.items()
+                                            if key in valid and best not in valid)
     if allowed is not None:  # works of the document's collections that the draft never cites
-        cited = {index.work_of(key).item_key for key in report["validas"]}
-        report["en_coleccion"] = len(allowed)
-        report["sin_citar"] = sorted(index.keys.get(item, item) for item in allowed - cited)
+        cited = {repeated.get(key, key) for key in report["validas"]}
+        unique = {index.keys.get(item, item) for item in allowed} - set(repeated)
+        report["en_coleccion"] = len(unique)
+        report["sin_citar"] = sorted(unique - cited)
     return report
 
 
@@ -675,8 +682,9 @@ def overview(data: dict) -> dict:
         },
         "claves_con_problemas": {
             name: citations[name]
-            for name in ("desconocidas", "fuera_de_las_colecciones", "sin_pdf", "mal_formadas")
-            if citations[name]
+            for name in ("desconocidas", "fuera_de_las_colecciones", "sin_pdf", "mal_formadas",
+                         "misma_obra", "version_no_preferida")
+            if citations.get(name)
         },
         "citas_literales": {
             "total": len(quotes),
@@ -727,9 +735,11 @@ def markdown(data: dict) -> str:
         "fuera_de_las_colecciones": "Existen pero no están en las colecciones del documento",
         "sin_pdf": "Sin PDF en Zotero: sus frases no se pueden comprobar",
         "mal_formadas": "Citas mal escritas",
+        "misma_obra": "La misma obra citada con dos claves (deja solo la segunda)",
+        "version_no_preferida": "Versión que no conviene citar (preprint o entrada repetida)",
     }
     for name, label in labels.items():
-        if citations[name]:
+        if citations.get(name):
             lines.append(f"- **{label}:** " + ", ".join(citations[name]))
     if citations["pendientes"]:
         lines.append(f"- Quedan {citations['pendientes']} citas por buscar (`[@?]`).")

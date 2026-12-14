@@ -144,10 +144,16 @@ class CallFicha(BaseModel):
             raise LibraryError(f"La ficha {FICHA} no es válida: {error}") from error
 
 
+class ReferenceLimit(BaseModel):
+    maximo: int = Field(ge=1)
+    fuente: Source
+
+
 class JournalFicha(BaseModel):
     revista: str = Field(min_length=1)
     confirmada: bool = False
     criterios: list[Criterion] = Field(min_length=1)
+    referencias: ReferenceLimit | None = None  # only if the PDFs set a maximum
 
     @classmethod
     def load(cls, folder: Path) -> "JournalFicha":
@@ -360,6 +366,10 @@ def ficha_text(folder: Path) -> str:
     label = "Convocatoria" if kind == "convocatoria" else "Revista"
     name = ficha.convocatoria if kind == "convocatoria" else ficha.revista
     lines = [f"{label}: {name}"]
+    if isinstance(ficha, JournalFicha) and ficha.referencias is not None:
+        source = ficha.referencias.fuente
+        lines.append(f"Máximo de referencias: {ficha.referencias.maximo} "
+                     f"({source.fichero}, p. {source.pagina}). «{source.cita}»")
     if isinstance(ficha, CallFicha):
         lines.append(f"Plazo: {ficha.plazo or 'no consta'}")
         if ficha.limites.paginas_por_modalidad:
@@ -634,8 +644,10 @@ def check_journal_ficha(folder: Path) -> dict:
         ficha = JournalFicha.load(folder)
     except LibraryError as error:
         return {"error": str(error)}
-    sources = ((f"criterios[{i}].fuente ({c.nombre})", c.fuente)
-               for i, c in enumerate(ficha.criterios))
+    sources = [(f"criterios[{i}].fuente ({c.nombre})", c.fuente)
+               for i, c in enumerate(ficha.criterios)]
+    if ficha.referencias is not None:
+        sources.append(("referencias.fuente", ficha.referencias.fuente))
     return check_sources(folder, "revista", sources, ficha.confirmada)
 
 

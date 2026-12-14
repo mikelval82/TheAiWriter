@@ -130,7 +130,9 @@ Diferencias con Claude Code:
    un hook bloquea las citas desconocidas, mal formadas o ajenas a sus colecciones.
    Si hay colecciones seleccionadas, muestra cuántas obras contienen (`citas.en_coleccion`) y
    cuáles quedan sin citar (`citas.sin_citar`), para revisar si alguna aporta algo que falta;
-   no hace falta citarlas todas.
+   no hace falta citarlas todas. Las obras repetidas en Zotero (preprint y versión publicada, o
+   importadas dos veces) cuentan una vez; si el borrador cita las dos versiones, o la que no
+   conviene, lo señala (`citas.misma_obra`, `citas.version_no_preferida`).
 2. Que una cita literal entre «» aparece palabra por palabra en el PDF de alguna de las obras
    citadas en esa frase. Se comprueban las citas de seis palabras o más; también se reconocen
    comillas inglesas y rectas. Se normalizan diferencias de extracción del PDF, como guiones de
@@ -139,7 +141,8 @@ Diferencias con Claude Code:
 3. Que cada frase citada dice lo que dice la obra. Un juez compara la frase con pasajes de la obra
    citada, incluidos los consultados al escribir, y la clasifica como **apoyada**, **parcial**,
    **tergiversada** o **no apoyada**. Si no puede comprobarla, queda **sin juzgar**. Recibe el
-   párrafo para saber a qué se refiere la frase. Si el borrador cambia, la siguiente comprobación
+   párrafo para saber a qué se refiere la frase. En una cita agrupada, `[@a; @b; @c]`, juzga
+   cada obra por separado. Si el borrador cambia, la siguiente comprobación
    descarta las frases que ya no están y deja sin juzgar las nuevas.
 4. En documentos de tipo `resultados`, que los decimales y porcentajes propios tienen origen en
    los CSV o Markdown de `resultados/`, incluidos sus subdirectorios. Acepta redondeo y porcentajes

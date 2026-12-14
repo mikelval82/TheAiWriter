@@ -253,7 +253,27 @@ def guia_escritura() -> dict:
     return {
         "tipo": project.tipo, "guia": guide.read_text(encoding="utf-8"),
         "abstract_vacio": is_template(_document_folder() / "materiales/abstract.md"),
+        "referencias": _reference_range(project.tipo),
     }
+
+
+# Usual number of references by document kind: a guide for the plan, never a target to fill
+REFERENCE_RANGES = {"resultados": (25, 50), "perspectiva": (30, 60), "convocatoria": (15, 40)}
+
+
+def _reference_range(kind: str) -> dict:
+    """The usual range for the kind and, if the journal ficha sets one, its maximum."""
+    from ai_writer.convocatoria import JournalFicha
+
+    low, high = REFERENCE_RANGES[kind]
+    answer = {"orientativo": f"{low} a {high}", "maximo": None}
+    try:
+        limit = JournalFicha.load(_document_folder()).referencias
+    except LibraryError:
+        limit = None
+    if limit is not None:
+        answer.update(maximo=limit.maximo, fuente=limit.fuente.model_dump())
+    return answer
 
 
 @tool
@@ -438,7 +458,9 @@ def estado_indice(actualizar: bool = False, listar: bool = False) -> dict:
     """Cuántas obras del documento (o de todo Zotero, fuera de un documento) tienen PDF y
     están indexadas. Con `actualizar`, indexa las pendientes: no gasta llamadas a Claude,
     pero la primera vez descarga el modelo de búsqueda y tarda unos segundos por PDF.
-    Con `listar`, añade `obras_con_pdf`: la clave, el título y el año de cada obra citable."""
+    Con `listar`, añade `obras_con_pdf`: la clave, el título y el año de cada obra citable.
+    Las obras repetidas (preprint y publicada, o importadas dos veces) llevan
+    `misma_obra_que` con la clave de la versión que se cita."""
     try:
         index, _, allowed = _zotero_document()
         done = index.update(allowed) if actualizar else None
@@ -447,9 +469,14 @@ def estado_indice(actualizar: bool = False, listar: bool = False) -> dict:
         return _error(error)
     works = [w for w in index.zotero.works() if allowed is None or w.item_key in allowed]
     status["obras_sin_pdf"] = [f"{w.title} ({w.year or 's. f.'})" for w in works if not w.pdfs][:50]
+    repeated = index.duplicates(allowed)
+    if repeated:
+        status["repetidas"] = len(repeated)
     if listar:
         status["obras_con_pdf"] = [
             {"clave": index.keys[w.item_key], "titulo": w.title, "año": w.year}
+            | ({"misma_obra_que": repeated[index.keys[w.item_key]]}
+               if index.keys[w.item_key] in repeated else {})
             for w in works if w.pdfs and w.item_key in index.keys
         ]
     if done is not None:
@@ -472,7 +499,8 @@ def buscar_pasajes(
     try:
         index, project, allowed = _zotero_document()
         indexed = index.update(allowed) if index.pending(allowed) else None
-        citable = index.status(allowed)["con_pdf"]
+        repeated = index.duplicates(allowed)
+        citable = index.status(allowed)["con_pdf"] - len(repeated)
         if claves:
             wanted = {index.work_of(key.lstrip("@")) for key in claves} - {None}
             allowed = {w.item_key for w in wanted if allowed is None or w.item_key in allowed}
@@ -484,7 +512,7 @@ def buscar_pasajes(
 
         record(_document_folder(), consulta, [r["id"] for r in results])
     seen = _seen_works.setdefault(str(_document_folder()), set())
-    found = {r["clave"] for r in results}
+    found = {repeated.get(r["clave"], r["clave"]) for r in results}
     new = found - seen
     seen |= found
     answer = {

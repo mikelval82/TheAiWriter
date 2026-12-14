@@ -403,3 +403,15 @@ def test_review_is_stale_if_draft_changed_during_generation(draft):  # noqa: F81
     assert mcp_server.estado_documento()["revision"]["estado"] == "desactualizada"
     verificacion.check_document(draft)
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:revisar"
+
+
+def test_journal_reference_limit_is_checked_and_reaches_the_writer(document):  # noqa: F811
+    mcp_server.crear_documento("resultados", "T", confirmado=True)
+    journal = save_journal(document)
+    journal["referencias"] = {"maximo": 40, "fuente": {**SOURCE, "cita": QUOTE}}
+    (document / "revista/ficha.yaml").write_text(yaml.safe_dump(journal, allow_unicode=True),
+                                                  encoding="utf-8")
+    assert mcp_server.comprobar_ficha()["comprobados"] == 2
+    assert "Máximo de referencias: 40" in mcp_server.mostrar_ficha()
+    references = mcp_server.guia_escritura()["referencias"]
+    assert (references["orientativo"], references["maximo"]) == ("25 a 50", 40)

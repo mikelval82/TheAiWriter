@@ -353,6 +353,15 @@ class PassageIndex:
                 break
         return results
 
+    def duplicates(self, item_keys: set[str] | None = None) -> dict[str, str]:
+        """Citation key of each repeated work with PDF -> citation key of the version to cite."""
+        from ai_writer.duplicados import duplicates
+
+        works = [w for w in self.zotero.works()
+                 if w.pdfs and (item_keys is None or w.item_key in item_keys)]
+        return {self.keys[a]: self.keys[b] for a, b in duplicates(works).items()
+                if a in self.keys and b in self.keys}
+
     def work_of(self, cite_key: str) -> Work | None:
         item = self._items.get(cite_key)
         return self.zotero.work(item) if item else None

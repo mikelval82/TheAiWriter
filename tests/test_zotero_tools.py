@@ -251,8 +251,10 @@ def test_writing_guide_matches_document_kind(document, kind):
     guide = mcp_server.guia_escritura()
     resource = files("ai_writer").joinpath("guias", f"{kind}.md")
     assert resource.is_file()
+    low, high = mcp_server.REFERENCE_RANGES[kind]
     assert guide == {"tipo": kind, "guia": resource.read_text(encoding="utf-8"),
-                     "abstract_vacio": True}
+                     "abstract_vacio": True,
+                     "referencias": {"orientativo": f"{low} a {high}", "maximo": None}}
     assert guide["guia"].strip() and f"# Guía de escritura: {kind}" in guide["guia"]
 
 
@@ -275,3 +277,8 @@ def test_search_counts_the_works_it_has_seen(document, monkeypatch):
     assert first["obras_nuevas"] == first["obras_vistas"] >= 1
     assert again["obras_nuevas"] == 0 and again["obras_vistas"] == first["obras_vistas"]
     assert again["sin_ver"] == mcp_server.estado_indice()["con_pdf"] - again["obras_vistas"]
+
+
+def test_writing_guide_gives_the_usual_reference_range(document):
+    mcp_server.crear_documento("resultados", "T", confirmado=True)
+    assert mcp_server.guia_escritura()["referencias"] == {"orientativo": "25 a 50", "maximo": None}

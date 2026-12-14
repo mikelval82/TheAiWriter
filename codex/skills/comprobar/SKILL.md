@@ -19,6 +19,7 @@ ofrece abrir en Zotero o retomar con `theaiwriter:estado`.
 
 1. Llama a `comprobar_documento`, con `juez` a falso si el usuario pidió «sin juez». Antes de lanzar el juez, avisa en una línea de que hace una llamada a Codex por cada párrafo con citas, con su cuenta, y de que corre en segundo plano.
 2. Explica lo que se comprueba al momento:
+   - Si hay `misma_obra` o `version_no_preferida`, di que la colección tiene esa obra repetida (preprint y publicada, o importada dos veces) y que conviene citar solo la versión indicada.
    - Claves que no existen en Zotero o que están fuera de las colecciones del documento: enuméralas con la frase donde aparecen y propón para cada una una fuente real buscando con `buscar_pasajes`, o marcarla con `[@?]`.
    - Obras citadas sin PDF: sus frases no se pueden comprobar; recomienda adjuntar el PDF en Zotero.
    - Frases que parecen hablar de una obra y no llevan cita (`atribuciones_sin_cita`): enséñalas y propón la clave que les falta, o di que son del propio autor. Se buscan por sus palabras y hay avisos de más.

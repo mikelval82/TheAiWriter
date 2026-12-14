@@ -27,7 +27,8 @@ Petición del usuario: $ARGUMENTS
    - Después, busca con `claves` las obras que aún no han salido: primero las «del tema» del catálogo, luego las «quizá», agrupando varias obras por búsqueda. En colecciones de 30 obras o menos, todas las que falten (`estado_indice` con `listar` te dice cuáles).
    - En total, como mucho 20 búsquedas, para no llenar tu contexto: el detalle se busca luego por secciones.
    - Termina el plan con «Obras de la colección que no se usan». Una línea con el motivo para cada obra «del tema» o «quizá» que no uses (buscada sin nada útil, o no buscada por el tope). Las clasificadas como «no» por el título, solo su número y tres ejemplos, para que el usuario pueda revisar la clasificación.
-6. Escribe `borrador/plan.md`: el objetivo, las secciones y, para cada sección, qué va a sostener y qué obras lo apoyan. Para cada afirmación central de Introducción y Discusión, indica la obra, la página y el pasaje, o déjala con una fuente pendiente. Si falta apoyo para una parte del abstract, señálalo.
+6. Escribe `borrador/plan.md`: el objetivo, las secciones y, para cada sección, qué va a sostener y qué obras lo apoyan. Para cada afirmación central de Introducción y Discusión, indica todas las obras que la sostienen, con su página y su pasaje, o déjala con una fuente pendiente. Si falta apoyo para una parte del abstract, señálalo.
+   - Di cuántas obras prevés citar y compáralo con `referencias` de `guia_escritura`: el rango orientativo del tipo de documento y, si la revista lo fija, su máximo, que no se pasa. Si quedas por debajo del rango, explica por qué (la colección no da para más, faltan obras de un tema, falta buscar) en vez de añadir citas para llegar.
 7. En un proyecto de Resultados, enseña el plan con los hallazgos por sección y pide aprobación antes de redactar. Aplica la misma pausa en los otros tipos si el usuario pidió «con pausa».
 
 ## Escritura
@@ -37,7 +38,7 @@ Petición del usuario: $ARGUMENTS
    - Antes de citar un dato, un resultado o una cifra de una obra, lee su contexto con `leer_pasaje`.
    - Cita con `[@clave]`, usando solo claves que hayan salido en `buscar_pasajes`, `leer_pasaje` o `leer_paginas`.
 9. Reglas de las citas, sin excepciones:
-   - Cada frase con cita dice lo que dice el pasaje que leíste, con el mismo alcance. No generalices un resultado de un estudio a «los estudios muestran».
+   - Cada frase con cita dice lo que dice el pasaje que leíste, con el mismo alcance. No generalices un resultado de un estudio a «los estudios muestran»: «varios estudios» exige citar varios, y que cada uno lo diga.
    - Toda frase que diga lo que dice una obra lleva su `[@clave]` en la misma frase, aunque la anterior o la siguiente ya la citen. Sin cita no se comprueba.
    - Si la obra recoge la afirmación de otra obra, dilo así («según recogen…») o no la cites como hallazgo suyo.
    - La cita va justo detrás de lo que dice la obra. Lo que aportas tú (un plan, una hipótesis, una valoración) va en otra frase, no antes de la cita.
@@ -45,13 +46,20 @@ Petición del usuario: $ARGUMENTS
    - Nada de tu memoria: si lo sabes pero no está en los pasajes, no lleva cita de estas colecciones.
    - Una cita literal va entre «», copiada tal cual y en el idioma original del paper.
    - Si a una afirmación le falta fuente, márcala con `[@?]` en lugar de forzar una cita.
+10. Varias obras para una misma afirmación:
+   - En las afirmaciones de contexto o de consenso («los modelos de X se usan para Y», «la confianza alta no garantiza Z»), cita todas las obras de la colección que lo digan, normalmente de 2 a 4, cada una con su pasaje leído. Una afirmación así con una sola obra parece la opinión de un solo estudio.
+   - Agrúpalas en una cita, `[@a; @b; @c]`, solo si cada obra sostiene la afirmación entera. Si cada una aporta una parte (una dio el 41 %, otra el 17 %), parte la frase o pon cada cita detrás de su parte.
+   - El juez comprueba cada obra por separado: una que no lo diga sale marcada aunque las otras sí lo digan.
+   - Prefiere la fuente primaria. Si una obra solo recoge lo que dijo otra, cita la original; si solo tienes la que lo recoge, dilo («según recoge…»).
+   - Si dos claves son la misma obra (preprint y versión publicada), cita solo la publicada.
+   - No añadas citas para llegar a un número: cada una tiene que aportar algo que se pueda comprobar en su pasaje.
 
 ## Comprobación
 
-10. Al terminar, avisa del coste del juez y llama a `comprobar_documento`. Resume las claves que no existan o estén fuera de las colecciones y las citas literales que no coincidan.
-11. El juez de apoyo corre en segundo plano y hace una llamada a Claude por cada párrafo con citas. Consulta el resultado con `estado_comprobacion` cuando lo pida o al cabo de unos minutos.
-12. Con el resultado del juez, resume las frases tergiversadas, no apoyadas y parciales y los avisos sobre hallazgos, cifras o convocatoria. Las correcciones se proponen con `/theaiwriter:corregir`, con el visto bueno del usuario.
-13. Resume dónde están el borrador, el informe `informes/comprobacion.md` y la bibliografía `borrador/referencias.bib`. Indica cuántos pares de frase y obra se han juzgado del total y cuántos quedan pendientes. Si hay obras sin citar que podrían aportar algo, indícalas.
+11. Al terminar, avisa del coste del juez y llama a `comprobar_documento`. Resume las claves que no existan o estén fuera de las colecciones y las citas literales que no coincidan.
+12. El juez de apoyo corre en segundo plano y hace una llamada a Claude por cada párrafo con citas. Consulta el resultado con `estado_comprobacion` cuando lo pida o al cabo de unos minutos.
+13. Con el resultado del juez, resume las frases tergiversadas, no apoyadas y parciales y los avisos sobre hallazgos, cifras o convocatoria. Las correcciones se proponen con `/theaiwriter:corregir`, con el visto bueno del usuario.
+14. Resume dónde están el borrador, el informe `informes/comprobacion.md` y la bibliografía `borrador/referencias.bib`. Indica cuántos pares de frase y obra se han juzgado del total y cuántos quedan pendientes. Si hay obras sin citar que podrían aportar algo, indícalas.
 
 Antes de empezar, avisa en una línea de lo que gasta con la cuenta de Claude del usuario.
 

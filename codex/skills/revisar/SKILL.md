@@ -30,6 +30,9 @@ Petición del usuario: lo que haya pedido el usuario al llamar a esta skill
            fichero: "guia-revisores.pdf"
            pagina: 2          # página del PDF, desde 1
            cita: "Copia aquí una cita literal de al menos seis palabras del PDF"
+     referencias:             # solo si los PDF fijan un máximo de referencias; si no, quítalo
+       maximo: 50
+       fuente: {fichero: "normas-autores.pdf", pagina: 3, cita: "Copia aquí la cita literal del límite"}
      ```
 
      Los valores del ejemplo son ilustrativos: sustitúyelos por los de los PDF. Llama a `comprobar_ficha`, corrige los fallidos y revisa los avisos de página. Si no hay fallidos, enseña el texto de `mostrar_ficha` y pregunta «¿Confirmas la ficha? (sí/no)». Llama a `confirmar_ficha` solo tras el sí. No enseñes el YAML salvo que el usuario lo pida.
