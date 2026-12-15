@@ -337,12 +337,19 @@ def guardar_hallazgos(propuestas: list[Propuesta]) -> dict:
 
 
 @tool
-def decidir_hallazgos(seleccion: list[Seleccion], decision: Literal["aprobado", "pendiente"]) -> dict:
-    """Guarda una decisión explícita del investigador usando el id y versión de cada hallazgo mostrado."""
+def decidir_hallazgos(
+    seleccion: list[Seleccion], decision: Literal["aprobado", "pendiente"],
+    respuesta_del_usuario: str = "",
+) -> dict:
+    """Guarda una decisión explícita del investigador usando el id y versión de cada hallazgo
+    mostrado. `respuesta_del_usuario` es su mensaje con la decisión, copiado tal cual y
+    posterior a enseñarle los hallazgos; se guarda junto a cada uno. Aprobar un plan, o
+    pedirte que sigas sin preguntar, no es decidir hallazgos."""
     from ai_writer.hallazgos import decide_findings
 
     try:
-        return {"hallazgos": decide_findings(_results_folder(), seleccion, decision)}
+        return {"hallazgos": decide_findings(_results_folder(), seleccion, decision,
+                                             respuesta_del_usuario)}
     except (LibraryError, ValueError) as error:
         return {"error": str(error)}
 

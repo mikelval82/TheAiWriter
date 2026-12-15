@@ -1,6 +1,7 @@
 """Exercise the results workflow with local evidence and persisted decisions."""
 
 import json
+import sqlite3
 
 import pytest
 
@@ -75,16 +76,21 @@ def test_inventory_guides_to_results_without_requiring_csv(project):
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:hallazgos"
     entry, = mcp_server.guardar_hallazgos([notebook_proposal()])["hallazgos"]
     assert entry["evidencia"] == {"fragmento": "media del control 17.5"}
-    approved, = mcp_server.decidir_hallazgos([selection(entry)], "aprobado")["hallazgos"]
+    refused = mcp_server.decidir_hallazgos([selection(entry)], "aprobado")
+    assert "Aprobar un plan no es aprobar hallazgos" in refused["error"]
+    assert mcp_server.estado_hallazgos()["hallazgos"][0]["estado"] != "aprobado"
+    approved, = mcp_server.decidir_hallazgos([selection(entry)], "aprobado", "Apruebo esos hallazgos")["hallazgos"]
     assert approved["estado"] == "aprobado"
+    with sqlite3.connect(project / REGISTRY) as db:
+        assert db.execute("SELECT respuesta_usuario FROM hallazgos").fetchone()[0] == "Apruebo esos hallazgos"
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:escribir"
 
     write_notebook(notebook, code="print('media del control 17.5')  # cambió el cálculo")
     assert mcp_server.estado_documento()["hallazgos"]["por_revisar"] == 1
     stale, = mcp_server.estado_hallazgos(incluir_materiales=False)["hallazgos"]
     assert stale["estado"] == "por_revisar"
-    assert "cambió" in mcp_server.decidir_hallazgos([selection(approved)], "aprobado")["error"]
-    assert mcp_server.decidir_hallazgos([selection(stale)], "aprobado")["hallazgos"][0]["estado"] == "aprobado"
+    assert "cambió" in mcp_server.decidir_hallazgos([selection(approved)], "aprobado", "Apruebo esos hallazgos")["error"]
+    assert mcp_server.decidir_hallazgos([selection(stale)], "aprobado", "Apruebo esos hallazgos")["hallazgos"][0]["estado"] == "aprobado"
 
 
 def test_csv_group_mismatch_rolls_back_whole_batch(project):
@@ -97,7 +103,7 @@ def test_csv_group_mismatch_rolls_back_whole_batch(project):
     proposals = [proposal(), proposal(row=2, group="tratamiento", value="18%")]
     entries = mcp_server.guardar_hallazgos(proposals)["hallazgos"]
     assert mcp_server.guardar_hallazgos(proposals)["hallazgos"] == entries
-    approved = mcp_server.decidir_hallazgos([selection(e) for e in entries], "aprobado")["hallazgos"]
+    approved = mcp_server.decidir_hallazgos([selection(e) for e in entries], "aprobado", "Apruebo esos hallazgos")["hallazgos"]
     assert [e["estado"] for e in approved] == ["aprobado", "aprobado"]
     assert mcp_server.estado_hallazgos()["hallazgos"] == approved
 
@@ -106,13 +112,13 @@ def test_csv_group_mismatch_rolls_back_whole_batch(project):
     first, second = mcp_server.estado_hallazgos()["hallazgos"]
     assert first["estado"] == "por_revisar" and second == approved[1]
     assert "43%" in first["aviso"]
-    assert "cambió" in mcp_server.decidir_hallazgos([selection(approved[0])], "aprobado")["error"]
+    assert "cambió" in mcp_server.decidir_hallazgos([selection(approved[0])], "aprobado", "Apruebo esos hallazgos")["error"]
 
     updated_first, unchanged = mcp_server.guardar_hallazgos(
         [proposal(value="43%", edit=selection(first))]
     )["hallazgos"]
     assert updated_first["id"] == first["id"] and updated_first["estado"] == "propuesto"
-    pending, approved_second = mcp_server.decidir_hallazgos([selection(updated_first)], "pendiente")[
+    pending, approved_second = mcp_server.decidir_hallazgos([selection(updated_first)], "pendiente", "Apruebo esos hallazgos")[
         "hallazgos"
     ]
     assert pending["estado"] == "pendiente" and approved_second == second
@@ -132,7 +138,7 @@ def test_text_requires_exact_value_and_keeps_precise_location(project):
     corrected = item.model_copy(update={"valor": "-17.5", "enunciado": "La media fue -17.5."})
     entry, = mcp_server.guardar_hallazgos([Propuesta(hallazgo=corrected)])["hallazgos"]
     assert entry["fuente"]["linea"] == 2
-    assert mcp_server.decidir_hallazgos([selection(entry)], "aprobado")["hallazgos"][0][
+    assert mcp_server.decidir_hallazgos([selection(entry)], "aprobado", "Apruebo esos hallazgos")["hallazgos"][0][
         "estado"
     ] == "aprobado"
     path.unlink()

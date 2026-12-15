@@ -29,7 +29,7 @@ Petición del usuario: $ARGUMENTS
    - Termina el plan con «Obras de la colección que no se usan». Una línea con el motivo para cada obra «del tema» o «quizá» que no uses (buscada sin nada útil, o no buscada por el tope). Las clasificadas como «no» por el título, solo su número y tres ejemplos, para que el usuario pueda revisar la clasificación.
 6. Escribe `borrador/plan.md`: el objetivo, las secciones y, para cada sección, qué va a sostener y qué obras lo apoyan. Para cada afirmación central de Introducción y Discusión, indica todas las obras que la sostienen, con su página y su pasaje, o déjala con una fuente pendiente. Si falta apoyo para una parte del abstract, señálalo.
    - Di cuántas obras prevés citar y compáralo con `referencias` de `guia_escritura`: el rango orientativo del tipo de documento y, si la revista lo fija, su máximo, que no se pasa. Si quedas por debajo del rango, explica por qué (la colección no da para más, faltan obras de un tema, falta buscar) en vez de añadir citas para llegar.
-7. En un proyecto de Resultados, enseña el plan con los hallazgos por sección y pide aprobación antes de redactar. Aplica la misma pausa en los otros tipos si el usuario pidió «con pausa».
+7. En un proyecto de Resultados, enseña el plan con los hallazgos por sección y pide aprobación antes de redactar. Aprobar el plan no aprueba hallazgos: si alguno sigue propuesto o pendiente, no lo uses y remite a `/theaiwriter:hallazgos`. Aplica la misma pausa en los otros tipos si el usuario pidió «con pausa».
 
 ## Escritura
 

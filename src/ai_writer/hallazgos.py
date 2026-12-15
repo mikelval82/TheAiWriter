@@ -91,6 +91,9 @@ def _registry(folder: Path, *, write: bool = False):
                     "CREATE TABLE IF NOT EXISTS hallazgos (id INTEGER PRIMARY KEY, "
                     "propuesta TEXT NOT NULL, decision TEXT NOT NULL, evidencia_aprobada TEXT)"
                 )
+                columns = {row[1] for row in db.execute("PRAGMA table_info(hallazgos)")}
+                if "respuesta_usuario" not in columns:  # registries from 0.5.5 to 0.6.3
+                    db.execute("ALTER TABLE hallazgos ADD COLUMN respuesta_usuario TEXT")
                 db.execute("BEGIN IMMEDIATE")
             yield db
     except (OSError, sqlite3.Error) as error:
@@ -173,9 +176,19 @@ def save_findings(folder: Path, proposals: list[Propuesta]) -> list[dict]:
 
 
 def decide_findings(
-    folder: Path, choices: list[Seleccion], decision: Literal["aprobado", "pendiente"]
+    folder: Path, choices: list[Seleccion], decision: Literal["aprobado", "pendiente"],
+    answer: str,
 ) -> list[dict]:
-    """Apply a batch of decisions to the versions shown to the researcher."""
+    """Apply a batch of decisions to the versions shown to the researcher.
+
+    ``answer`` is the researcher's own message with the decision, kept with each finding.
+    """
+    if not answer.strip():
+        raise LibraryError(
+            "Falta la respuesta del investigador. Enséñale los hallazgos, pregúntale qué "
+            "aprueba o deja pendiente y copia aquí su mensaje tal cual. Aprobar un plan no "
+            "es aprobar hallazgos."
+        )
     if not choices:
         return list_findings(folder)
     _check_selection([choice.id for choice in choices])
@@ -185,7 +198,8 @@ def decide_findings(
             if decision == "aprobado" and proof is None:
                 raise LibraryError(f"Revisa la evidencia del hallazgo {choice.id}. {view['aviso']}")
             db.execute(
-                "UPDATE hallazgos SET decision = ?, evidencia_aprobada = ? WHERE id = ?",
-                (decision, proof if decision == "aprobado" else None, choice.id),
+                "UPDATE hallazgos SET decision = ?, evidencia_aprobada = ?, respuesta_usuario = ? "
+                "WHERE id = ?",
+                (decision, proof if decision == "aprobado" else None, answer.strip(), choice.id),
             )
         return [_view(folder, row)[0] for row in _entries(db)]

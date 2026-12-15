@@ -20,7 +20,7 @@ def study(document):  # noqa: F811
     items = mcp_server.guardar_hallazgos([
         proposal(), proposal(row=2, group="tratamiento", value="18%"), notebook_proposal(),
     ])["hallazgos"]
-    approved = mcp_server.decidir_hallazgos([selection(entry) for entry in items], "aprobado")
+    approved = mcp_server.decidir_hallazgos([selection(entry) for entry in items], "aprobado", "Apruebo esos hallazgos")
     return document, approved["hallazgos"]
 
 
