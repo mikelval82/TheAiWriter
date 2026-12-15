@@ -103,7 +103,7 @@ Los pasos se llaman igual, sin la barra: `theaiwriter:nuevo`, `theaiwriter:escri
 
 1. Pon las notas en `materiales/`, las tablas y figuras en `resultados/` y los scripts y cuadernos en `analisis/`.
 2. Escribe `/theaiwriter:hallazgos`. Comprueba el valor, el grupo y la ubicación de cada propuesta. En un CSV, la fila 1 es el primer registro después de la cabecera. En un cuaderno se cuentan todas las celdas desde 1 y se usan sus salidas guardadas.
-3. Responde «aprobar 1 y 3», «editar 2» o «dejar pendiente 2». Puedes volver con `/theaiwriter:hallazgos ver` al abrir otra sesión. Si cambia una fuente, verás qué hallazgo vuelve a revisión.
+3. Responde «aprobar 1 y 3», «editar 2» o «dejar pendiente 2». La decisión es tuya y se guarda con tus palabras; aprobar el plan del documento no aprueba hallazgos. Puedes volver con `/theaiwriter:hallazgos ver` al abrir otra sesión. Si cambia una fuente, verás qué hallazgo vuelve a revisión.
 4. Usa `/theaiwriter:escribir` para redactar con los hallazgos aprobados o `/theaiwriter:escribir solo Métodos` para avanzar mientras los revisas. Aprueba el plan antes de redactar. Si ya existe la sección, puedes revisar en bloque los cambios que propone.
 5. Usa `/theaiwriter:comprobar sin juez` para comprobar los vínculos con los hallazgos. El informe muestra la frase, el grupo y la ubicación del dato. Si la frase cambia, puedes restaurar la aprobada o volver a `/theaiwriter:hallazgos` para aprobar la nueva formulación.
 
@@ -131,7 +131,7 @@ En el mismo informe aparecen las fuentes marcadas como pendientes y algunas afir
 | `exportacion/documento-zotero.md` | si pides «prepara las citas vivas» | Copia del borrador con las claves de Better BibTeX |
 | `exportacion/documento.docx` | `/theaiwriter:exportar` con Pandoc | Copia editable para Word |
 
-En `informes/hallazgos.sqlite` se guardan las propuestas y las decisiones. Consulta el registro con `/theaiwriter:hallazgos ver`.
+En `informes/hallazgos.sqlite` se guardan las propuestas y las decisiones, con el mensaje con que decidiste. Consulta el registro con `/theaiwriter:hallazgos ver`.
 
 En `informes/` hay también archivos internos que no hace falta abrir: `consultas.json`, `avisos.json`, los `.json` de cada informe y los `.log`. El índice de pasajes está en `Documentos/TheAIWriter/indice`.
 
