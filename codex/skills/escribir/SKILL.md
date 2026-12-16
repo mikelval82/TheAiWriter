@@ -21,6 +21,15 @@ Petición del usuario: lo que haya pedido el usuario al llamar a esta skill
    - En una convocatoria, si `materiales/equipo.md` sigue siendo plantilla, ofrece la misma entrevista con sus preguntas. Lo que el usuario no sepa se escribe como `[PENDIENTE: qué dato falta]`, nunca inventado.
 4. Llama a `estado_indice` con `actualizar` a verdadero. Si hay obras sin PDF, dilo en una línea. Si solo redactas Métodos o Resultados de un estudio y sus materiales son suficientes, puedes omitir la búsqueda bibliográfica.
 
+## Una sola sección
+
+Si el usuario nombra una sección («Discusión», «solo Métodos», «rehaz la Introducción»), trabaja solo en ella:
+- Si existe `borrador/plan.md`, úsalo y no repitas la exploración general ni el plan (pasos 5 a 7). Si no existe, haz primero el plan del documento entero, enséñalo y espera su aprobación antes de redactar.
+- Escribe esa sección con los pasos 8 a 10, con búsquedas propias de la sección. En `borrador/documento.md` sustituye solo esa sección, de su encabezado al siguiente del mismo nivel, y deja el resto del texto tal cual. Si el documento no existe, créalo con los encabezados del plan y solo esa sección escrita.
+- Si la sección ya tenía texto, la rehaces entera; en Métodos y Resultados, con el antes y después del paso 8. Para cambios puntuales, remite a `theaiwriter:corregir`.
+- Al comprobar (pasos 11 a 13), el juez solo vuelve a juzgar las frases nuevas o cambiadas: resume lo de esta sección.
+- Termina proponiendo la siguiente sección del plan que siga sin escribir, como `theaiwriter:escribir [sección]`.
+
 ## Plan
 
 5. Para las secciones que requieren bibliografía, explora antes de planificar con `buscar_pasajes` sobre los temas del abstract, en el idioma de los papers y con los términos que usarían. Cada búsqueda trae unos 8 pasajes, como mucho 3 por obra, así que el número de búsquedas depende de la colección:

@@ -12,7 +12,7 @@ Duda del usuario: $ARGUMENTS
 1. Llama a `estado_documento`. Si hay un proyecto, muestra su título y tipo antes de explicar cómo retomarlo.
 2. Explica los comandos principales en una línea cada uno.
    - `/theaiwriter:nuevo`: crea el documento (perspectiva, resultados o convocatoria) y dice qué materiales rellenar.
-   - `/theaiwriter:escribir`: plan y borrador con los PDF de Zotero; con «con pausa» espera a que apruebes el plan.
+   - `/theaiwriter:escribir`: plan y borrador con los PDF de Zotero; con «con pausa» espera a que apruebes el plan; con el nombre de una sección («Discusión») escribe o rehace solo esa.
    - En proyectos de Resultados, `/theaiwriter:hallazgos` muestra de dónde sale cada resultado y te permite aprobarlo, editarlo o dejarlo pendiente.
    - `/theaiwriter:comprobar` comprueba las citas y señala qué pasajes respaldan las frases citadas. Con «sin juez» hace solo las comprobaciones inmediatas. Con «evidencia» y una frase o un apartado, abre los detalles del informe.
    - `/theaiwriter:exportar` crea un DOCX editable con Pandoc. Acepta una plantilla o estilo y ofrece exportar una copia provisional si sigues revisando.
