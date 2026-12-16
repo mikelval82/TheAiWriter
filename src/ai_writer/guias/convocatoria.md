@@ -83,6 +83,7 @@ Para las reglas de `reglas_aplicables`, pide los datos con `solicitar: true` de 
 - Asigna a cada apartado un presupuesto de palabras que respete el límite de extensión y di qué criterio alimenta. Usa `palabras_por_pagina` para estimar el presupuesto total si hay límite de páginas.
 - Termina con una tabla criterio → apartados que lo cubren; señala los criterios sin cubrir.
 - Los apartados condicionales que no apliquen se omiten y se dice en el plan por qué.
+- Si los objetivos, la hipótesis o los resultados esperados están pendientes en el abstract, sigue la regla de `/theaiwriter:escribir` para proponerlos: apartado «Propuesto por Claude», pausa y consecuencias antes de aprobar. En la memoria, los objetivos sostienen metodología, cronograma, presupuesto e impacto, y pesan en el criterio de calidad.
 
 ## Borrador
 

@@ -50,7 +50,8 @@ El camino tiene cinco pasos: **nuevo → escribir → comprobar → revisar → 
    `analisis/` (código); convocatoria añade `convocatoria/` (PDF oficiales) y `materiales/equipo.md`.
 2. `/theaiwriter:escribir`: Claude lee `guia_escritura`, explora los artículos, deja el plan en
    `borrador/plan.md` y escribe `borrador/documento.md`, consultando pasajes por sección. En
-   proyectos de Resultados o con «con pausa» espera tu aprobación del plan. Registra las lecturas en `informes/consultas.json`.
+   proyectos de Resultados o con «con pausa» espera tu aprobación del plan; también si propone
+   objetivos, hipótesis o resultados esperados que dejaste sin responder, y te explica sus consecuencias. Registra las lecturas en `informes/consultas.json`.
    Al terminar comprueba el borrador y resume lo señalado; las correcciones se proponen aparte.
 3. `/theaiwriter:comprobar`: comprueba el borrador, actualiza `borrador/referencias.bib` y escribe
    `informes/comprobacion.md` y `.json`. El juez corre en segundo plano; con «sin juez» solo hace
