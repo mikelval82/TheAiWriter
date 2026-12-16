@@ -134,6 +134,17 @@ def _verification_summary(data: dict) -> dict:
         report["cifras"]["sin_origen"] = len(figures["sin_origen"])
     if "hallazgos_borrador" in data:
         report["hallazgos_borrador"] = report_counts(data["hallazgos_borrador"])
+    if "figuras" in data:
+        figures = data["figuras"]
+        report["figuras"] = {
+            "con_imagen": len(figures["figuras"]), "tablas": len(figures["tablas"]),
+            **{k: figures[k] for k in ("imagenes_que_faltan", "figuras_de_texto", "sin_figura",
+                                       "pendientes")},
+            "aviso": "Una figura sin imagen no existe en el manuscrito: no la valores como si "
+                     "existiera.",
+        }
+    if "revista" in data:
+        report["formato_revista"] = {k: v for k, v in data["revista"].items() if k != "tramites"}
     return report
 
 

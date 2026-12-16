@@ -9,6 +9,7 @@ from zipfile import BadZipFile, ZipFile
 
 from ai_writer.citations import find_citations
 from ai_writer.consulta import BIBLIOGRAPHY, DRAFT
+from ai_writer.figuras import IMAGE_FOLDERS
 from ai_writer.library import LibraryError, Project
 
 WORD_DOCUMENT = Path("exportacion") / "documento.docx"
@@ -83,7 +84,7 @@ def export_document(
 
     options = [
         "--from=markdown", "--to=docx", "--standalone", "--citeproc", "--strip-comments",
-        "--resource-path=" + os.pathsep.join(("borrador", ".", "resultados")),
+        "--resource-path=" + os.pathsep.join(IMAGE_FOLDERS),
         "--metadata", f"lang={project.idioma}",
         "--metadata", "reference-section-title=" + (
             "Referencias" if project.idioma.lower().split("-", 1)[0] == "es" else "References"

@@ -7,6 +7,7 @@ from ai_writer import revisor, verificacion
 from ai_writer.convocatoria import FICHA, FINAL_PDF, check_ficha
 from ai_writer.evidencia import has_results, inventory
 from ai_writer.exportacion import export_status
+from ai_writer.figuras import problems as figure_problems
 from ai_writer.hallazgos import list_findings
 from ai_writer.hallazgos_borrador import report_counts
 from ai_writer.library import Project, is_template
@@ -56,6 +57,7 @@ def _problems(checks: dict, text: str) -> bool:
         or (pdf_state != "ok" and call.get("extension", {}).get("estado") == "excedido")
         or any(field["estado"] == "excedido" for field in call.get("campos", []))
         or re.search(r"\[PENDIENTE(?::[^\]\n]+)?\]", text, flags=re.IGNORECASE)
+        or ("figuras" in checks and figure_problems(checks["figuras"]))
     )
 
 
@@ -247,6 +249,8 @@ def document_status(folder: Path) -> dict:
         }
         if "hallazgos_borrador" in checks:
             verification["hallazgos"] = report_counts(checks["hallazgos_borrador"])
+        if "figuras" in checks:
+            verification["figuras_por_resolver"] = figure_problems(checks["figuras"])
         if final:
             verification["pdf_final"] = final
         if rules:

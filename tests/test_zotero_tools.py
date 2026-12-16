@@ -156,7 +156,7 @@ def test_project_round_trip_and_document_folders(document):
         "tipo": "perspectiva", "titulo": "Robots sociales", "idioma": "es",
         "colecciones": ["Empatía"],
     }
-    for sub in ("materiales", "borrador", "informes", "exportacion"):
+    for sub in ("materiales", "borrador", "figuras", "informes", "exportacion"):
         assert (document / sub).is_dir()
 
 

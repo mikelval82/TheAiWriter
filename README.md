@@ -44,7 +44,7 @@ El camino tiene cinco pasos: **nuevo → escribir → comprobar → revisar → 
 1. `/theaiwriter:nuevo`: te pregunta tipo, título, idioma y colecciones de Zotero, con una
    propuesta para cada uno, y no crea nada hasta que contestas. Una colección incluye
    sus subcolecciones; sin elegir ninguna se usa todo Zotero. Crea `proyecto.yaml`, `materiales/`,
-   `borrador/`, `informes/` y `exportacion/`, y prepara el índice de pasajes. Hay tres tipos:
+   `borrador/`, `figuras/`, `informes/` y `exportacion/`, y prepara el índice de pasajes. Hay tres tipos:
    perspectiva, resultados y convocatoria. `materiales/abstract.md` trae cuatro preguntas según el tipo;
    al terminar, `nuevo` te las hace una a una y escribe tus respuestas (o lo hace `escribir`). Resultados añade `resultados/` (CSV y figuras) y
    `analisis/` (código); convocatoria añade `convocatoria/` (PDF oficiales) y `materiales/equipo.md`.
@@ -62,6 +62,11 @@ El camino tiene cinco pasos: **nuevo → escribir → comprobar → revisar → 
    página (`revista/inventario.md`) y, desde él, la ficha: criterios para el revisor, formato que
    mide `comprobar` (palabras, figuras y tablas, resumen, palabras clave, apartados, idioma) y
    trámites para antes del envío.
+
+Las figuras son imágenes que haces tú y guardas en `figuras/`. Claude propone en el plan qué
+figura ayuda, con su pie, y en el borrador la enlaza o deja `[FIGURA PENDIENTE: …]`; nunca la
+dibuja con texto. `comprobar` avisa de imágenes que faltan, figuras dibujadas con texto, figuras
+o tablas nombradas que no existen y pendientes.
 5. `/theaiwriter:exportar` genera `exportacion/documento.docx` con Pandoc y bibliografía. Consulta la [guía de exportación](docs/exportar.md) para elegir un estilo o usar citas vivas de Zotero.
 
 Cuatro ayudas acompañan el camino:

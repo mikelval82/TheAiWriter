@@ -1,8 +1,10 @@
 """Check a draft against the format rules of a journal ficha, without any model."""
 
 import re
+from pathlib import Path
 
 from ai_writer.convocatoria import _COMMENT, _HEADING, JournalFicha, _draft_lines, _normalize
+from ai_writer.figuras import check_draft_figures
 
 _ABSTRACT = ("resumen", "abstract", "summary")
 _KEYWORDS = ("palabras clave", "keywords", "key words")
@@ -14,7 +16,6 @@ _NOT_BODY = ("referencias", "references", "bibliografia", "bibliography", "agrad
 _CITATION = re.compile(r"\[[^\]\n]*@[^\]\n]*\]")
 _TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
 _CAPTION = re.compile(r"^\W*(?:figura|figure|fig\.|tabla|table)\s+\d+", re.I)
-_DIAGRAM = re.compile(r"^ {0,3}(?:`{3,}|~{3,})\s*(?:mermaid|dot|graphviz)\b", re.I | re.M)
 
 
 def _starts(title: str, names: tuple[str, ...]) -> bool:
@@ -31,12 +32,15 @@ def _state(value: int, maximum: int | None) -> str:
     return "excedido" if value > maximum else "aviso" if value >= maximum * 0.9 else "ok"
 
 
-def check_journal_format(text: str, ficha: JournalFicha, language: str) -> dict:
+def check_journal_format(text: str, ficha: JournalFicha, language: str,
+                         figures: dict | None = None) -> dict:
     """Measure the draft against `ficha.formato` and list the formalities to do by hand."""
     tramites = [{"requisito": t.requisito, **t.fuente.model_dump()} for t in ficha.tramites]
     rules = ficha.formato
     if rules is None:
         return {"sin_formato": True, "tramites": tramites}
+    figures = figures if figures is not None else check_draft_figures(text, Path("."))
+    drawn = {line.strip() for line in figures["texto_de_figuras"]}
     lines = _COMMENT.sub("", "\n".join(_draft_lines(text))).splitlines()
     sections: dict[str, list[str]] = {}
     headings, current = [], None
@@ -65,7 +69,7 @@ def check_journal_format(text: str, ficha: JournalFicha, language: str) -> dict:
         if line.lstrip().startswith("|") or _TABLE_RULE.match(line) or _CAPTION.match(line):
             excluded.add("tablas y leyendas")
             continue
-        if line.lstrip().startswith("!["):
+        if line.lstrip().startswith("![") or (line.strip() and line.strip() in drawn):
             excluded.add("figuras")
             continue
         body.append(line)
@@ -76,14 +80,13 @@ def check_journal_format(text: str, ficha: JournalFicha, language: str) -> dict:
         report["palabras"] = {"palabras": count, "maximo": rule.maximo,
                               "cuenta": rule.cuenta, "estado": _state(count, rule.maximo)}
     if (rule := rules.figuras_tablas) is not None:
-        raw = "\n".join(text.splitlines())
-        tables = sum(1 for line in lines if _TABLE_RULE.match(line) and "|" in line)
-        figures = sum(1 for line in lines if line.lstrip().startswith("![")) + len(
-            _DIAGRAM.findall(raw))
-        total = tables + figures
+        tables = len(figures["tablas"]) + sum(
+            1 for f in figures["figuras_de_texto"] if f.get("tipo") == "tabla")
+        count = len(figures["figuras"]) + len(figures["pendientes"]) + sum(
+            1 for f in figures["figuras_de_texto"] if f.get("tipo", "figura") == "figura")
         report["figuras_tablas"] = {
-            "figuras": figures, "tablas": tables, "maximo": rule.maximo,
-            "estado": "excedido" if total > rule.maximo else "ok",
+            "figuras": count, "tablas": tables, "maximo": rule.maximo,
+            "estado": "excedido" if count + tables > rule.maximo else "ok",
         }
     if (rule := rules.resumen) is not None:
         name = next((n for n in sections if _starts(n, _ABSTRACT)), None)
@@ -144,8 +147,8 @@ def report_lines(report: dict) -> list[str]:
         lines.append("No contado: título, encabezados, citas, " + ", ".join(excluded) + ".")
     if figures := report.get("figuras_tablas"):
         lines.append(f"Figuras y tablas: {figures['figuras']} figuras y {figures['tablas']} "
-                     f"tablas de {figures['maximo']}; {figures['estado']}. Un esquema sin imagen "
-                     "ni bloque de diagrama no se cuenta.")
+                     f"tablas de {figures['maximo']}; {figures['estado']}. Cuenta también las "
+                     "pendientes y las dibujadas con texto.")
     if abstract := report.get("resumen"):
         if not abstract["presente"]:
             lines.append("Resumen: no hay apartado «Resumen» ni «Abstract».")

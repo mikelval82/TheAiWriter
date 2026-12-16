@@ -540,7 +540,10 @@ def test_comprobar_reports_journal_format_and_formalities(document):  # noqa: F8
                      "Figuras y tablas: 1 figuras y 1 tablas de 1; excedido",
                      "## Trámites antes del envío", "Declarar el uso de IA generativa"):
         assert expected in report
-    assert "revista" in verificacion.overview(verificacion.status(document))
+    assert "## Figuras y tablas" in report and "Falta la imagen** de la figura 1" in report
+    assert data["figuras"]["tablas"][0]["numero"] == 1
+    overview = verificacion.overview(verificacion.status(document))
+    assert "revista" in overview and "figuras" in overview
 
 
 def test_inventory_must_cover_every_page_before_confirming(document):  # noqa: F811

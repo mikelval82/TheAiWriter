@@ -23,9 +23,9 @@ Petición del usuario: $ARGUMENTS
 
 Si el usuario nombra una sección («Discusión», «solo Métodos», «rehaz la Introducción»), trabaja solo en ella:
 - Si existe `borrador/plan.md`, úsalo y no repitas la exploración general ni el plan (pasos 5 a 7). Si no existe, haz primero el plan del documento entero, enséñalo y espera su aprobación antes de redactar.
-- Escribe esa sección con los pasos 8 a 10, con búsquedas propias de la sección. En `borrador/documento.md` sustituye solo esa sección, de su encabezado al siguiente del mismo nivel, y deja el resto del texto tal cual. Si el documento no existe, créalo con los encabezados del plan y solo esa sección escrita.
+- Escribe esa sección con los pasos 8 a 11, con búsquedas propias de la sección. En `borrador/documento.md` sustituye solo esa sección, de su encabezado al siguiente del mismo nivel, y deja el resto del texto tal cual. Si el documento no existe, créalo con los encabezados del plan y solo esa sección escrita.
 - Si la sección ya tenía texto, la rehaces entera; en Métodos y Resultados, con el antes y después del paso 8. Para cambios puntuales, remite a `/theaiwriter:corregir`.
-- Al comprobar (pasos 11 a 13), el juez solo vuelve a juzgar las frases nuevas o cambiadas: resume lo de esta sección.
+- Al comprobar (pasos 12 a 14), el juez solo vuelve a juzgar las frases nuevas o cambiadas: resume lo de esta sección.
 - Termina proponiendo la siguiente sección del plan que siga sin escribir, como `/theaiwriter:escribir [sección]`.
 
 ## Plan
@@ -63,12 +63,18 @@ Si el usuario nombra una sección («Discusión», «solo Métodos», «rehaz la
    - Si dos claves son la misma obra (preprint y versión publicada), cita solo la publicada.
    - No añadas citas para llegar a un número: cada una tiene que aportar algo que se pueda comprobar en su pasaje.
 
+11. Figuras y tablas:
+   - Una figura es siempre un archivo de imagen (PNG, JPG o SVG) que hace el investigador y que se guarda en `figuras/` (en Resultados, también valen las de `resultados/`). Nunca la dibujes con texto, flechas, citas o bloques de código: no sale como figura en Word y el revisor la tomaría por real.
+   - En el plan, propón cada figura que ayude de verdad: qué muestra, por qué ayuda, su pie y, si resume trabajos ajenos, de qué obras sale. Respeta el máximo de figuras y tablas de la ficha de la revista si lo hay. Pide al investigador que la haga o que te diga qué archivo usar.
+   - En el borrador, si el archivo existe, enlázalo en su propio párrafo: `![Figura 1. Pie de la figura](figuras/nombre.png)`. Si aún no existe, deja en su lugar `[FIGURA PENDIENTE: Figura 1, qué debe mostrar]`. Las tablas van en Markdown, con su pie «Tabla 1. …» en el párrafo anterior.
+   - Numera figuras y tablas por orden de aparición y nómbralas en el texto («la Figura 1 muestra…») solo si existen o están pendientes con ese número.
+
 ## Comprobación
 
-11. Al terminar, avisa del coste del juez y llama a `comprobar_documento`. Resume las claves que no existan o estén fuera de las colecciones y las citas literales que no coincidan.
-12. El juez de apoyo corre en segundo plano y hace una llamada a Claude por cada párrafo con citas. Consulta el resultado con `estado_comprobacion` cuando lo pida o al cabo de unos minutos.
-13. Con el resultado del juez, resume las frases tergiversadas, no apoyadas y parciales y los avisos sobre hallazgos, cifras o convocatoria. Las correcciones se proponen con `/theaiwriter:corregir`, con el visto bueno del usuario.
-14. Resume dónde están el borrador, el informe `informes/comprobacion.md` y la bibliografía `borrador/referencias.bib`. Indica cuántos pares de frase y obra se han juzgado del total y cuántos quedan pendientes. Si hay obras sin citar que podrían aportar algo, indícalas.
+12. Al terminar, avisa del coste del juez y llama a `comprobar_documento`. Resume las claves que no existan o estén fuera de las colecciones, las citas literales que no coincidan y lo que marque «Figuras y tablas».
+13. El juez de apoyo corre en segundo plano y hace una llamada a Claude por cada párrafo con citas. Consulta el resultado con `estado_comprobacion` cuando lo pida o al cabo de unos minutos.
+14. Con el resultado del juez, resume las frases tergiversadas, no apoyadas y parciales y los avisos sobre hallazgos, cifras o convocatoria. Las correcciones se proponen con `/theaiwriter:corregir`, con el visto bueno del usuario.
+15. Resume dónde están el borrador, el informe `informes/comprobacion.md` y la bibliografía `borrador/referencias.bib`. Indica cuántos pares de frase y obra se han juzgado del total y cuántos quedan pendientes. Si hay obras sin citar que podrían aportar algo, indícalas.
 
 Antes de empezar, avisa en una línea de lo que gasta con la cuenta de Claude del usuario.
 

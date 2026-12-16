@@ -95,6 +95,7 @@ Los pasos se llaman igual, sin la barra: `theaiwriter:nuevo`, `theaiwriter:escri
 | Notas en `materiales/` | — | opcional | — | Detalles del estudio y decisiones del análisis |
 | `resultados/` | — | si no usas salidas de un cuaderno | — | Tablas CSV, figuras y salidas en Markdown o texto |
 | `analisis/` | — | opcional | — | Los scripts y cuadernos que produjeron los resultados |
+| `figuras/` | opcional | opcional | opcional | Las imágenes de las figuras (PNG, JPG o SVG), hechas por ti. Claude las enlaza desde el borrador |
 | `materiales/equipo.md` | — | — | sí | Personas y papel, resultados previos, recursos, presupuesto y duración. Lo que falte se marca `[PENDIENTE]`, no se inventa |
 | `convocatoria/*.pdf` | — | — | sí | Convocatoria, instrucciones de la memoria y plantilla oficiales |
 | `revista/*.pdf` | opcional | opcional | — | Guía para revisores o normas de autores. Vale una web guardada con Ctrl+P, si el texto se puede seleccionar |
@@ -136,6 +137,10 @@ En `informes/hallazgos.sqlite` se guardan las propuestas y las decisiones, con e
 
 En `informes/` hay también archivos internos que no hace falta abrir: `consultas.json`, `avisos.json`, los `.json` de cada informe y los `.log`. El índice de pasajes está en `Documentos/TheAIWriter/indice`.
 
+## Figuras
+
+Claude no hace figuras: las propone en el plan (qué muestran, por qué ayudan, su pie y de qué obras salen) y tú las haces y las guardas en `figuras/`. En el borrador, una figura que existe va como `![Figura 1. Pie](figuras/nombre.png)`; una que aún no existe, como `[FIGURA PENDIENTE: qué debe mostrar]`. Nunca se dibuja con texto o flechas. `comprobar` lo vigila, `corregir` propone cambiar una figura dibujada por la marca y `exportar` avisa si quedan pendientes.
+
 ## Cómo cita
 
 - Una afirmación de contexto o de consenso lleva todas las obras de tu colección que la sostienen, normalmente de 2 a 4, y el juez comprueba cada una por separado. Si cada obra aporta una parte, la frase se parte.
@@ -153,6 +158,7 @@ En `informes/` hay también archivos internos que no hace falta abrir: `consulta
 | Hallazgos del estudio | No | Coteja las frases vinculadas con lo aprobado y señala cifras sin vínculo en la prosa de Resultados, incluidos los enteros |
 | Cifras en borradores anteriores | No | Busca decimales y porcentajes en las tablas de proyectos que aún trabajan sin vínculos |
 | Convocatoria | No | Apartados, orden, extensión estimada y límites de caracteres |
+| Figuras y tablas | No | Que cada imagen enlazada exista, que las figuras y tablas nombradas en el texto existan, que vayan en orden y qué figuras siguen pendientes. Señala las figuras dibujadas con texto, que no salen en Word |
 | Formato de la revista | No | Con ficha de revista: palabras del cuerpo, figuras y tablas, resumen (palabras y citas), palabras clave, apartados obligatorios e idioma. Los trámites (declaraciones, carta, estilo de referencias) salen como lista para antes del envío |
 | Apoyo de las citas | Sí, el juez | Cuántos pares de frase y obra se han juzgado, cuáles están apoyados y cuántos siguen pendientes |
 | Revisión por criterios | Sí, el revisor | Dónde conviene trabajar más |

@@ -134,7 +134,7 @@ class Project(BaseModel):
         from ai_writer.zotero import Zotero
 
         Zotero().item_keys(project.colecciones)
-        for sub in ("materiales", "borrador", "informes", "exportacion"):
+        for sub in ("materiales", "borrador", "figuras", "informes", "exportacion"):
             (folder / sub).mkdir(parents=True, exist_ok=True)
         abstract = folder / "materiales" / "abstract.md"
         if not abstract.exists():

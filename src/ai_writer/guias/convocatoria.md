@@ -89,6 +89,7 @@ Para las reglas de `reglas_aplicables`, pide los datos con `solicitar: true` de 
 - Usa exactamente los títulos y el orden de la ficha, con su nivel de encabezado.
 - El estado del arte y la motivación siguen las reglas de citas comunes, con búsquedas por apartado.
 - Equipo, resultados previos, recursos, cronograma y presupuesto: solo lo que esté en `materiales/equipo.md`. Lo que falte se marca `[PENDIENTE: qué dato falta]`. Nunca inventes nombres, cifras, fechas ni méritos.
+- Las figuras (cronograma, esquema del proyecto) siguen las reglas de figuras de `/theaiwriter:escribir`: imagen en `figuras/` o `[FIGURA PENDIENTE: …]`. Ocupan sitio: tenlas en cuenta en el límite de páginas.
 - No prometas resultados; formula las hipótesis como hipótesis.
 - La memoria argumenta por qué el proyecto hace falta, y eso tienta a estirar las fuentes. Lo que una obra no estudió (otra especie, otro periodo, años no vistos) no se le atribuye, y lo que una obra sí aborda no se presenta como laguna suya.
 - Los encabezados en negrita de un párrafo no llevan afirmaciones sobre la literatura: si las necesitan, van en la frase con su cita.

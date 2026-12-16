@@ -59,7 +59,7 @@ def test_export_provides_figure_paths_bibliography_and_style(folder, monkeypatch
     assert supplied["cwd"] == folder
     assert supplied["input"] == original
     assert "--strip-comments" in arguments and "--citeproc" in arguments
-    assert "--resource-path=" + exportacion.os.pathsep.join(("borrador", ".", "resultados")) in arguments
+    assert "--resource-path=" + exportacion.os.pathsep.join(("borrador", ".", "resultados", "figuras")) in arguments
     assert arguments[arguments.index("--csl") + 1] == str(style)
     assert arguments[arguments.index("--reference-doc") + 1] == str(template)
     assert draft.read_text(encoding="utf-8") == original

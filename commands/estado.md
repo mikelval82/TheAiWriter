@@ -4,6 +4,8 @@ description: Muestra materiales pendientes, borrador, informes y las acciones di
 
 Llama a `estado_documento` y responde en español. Muestra el título, el tipo, los materiales pendientes, el avance del borrador y el estado de los informes. Si hay una copia de Word, muestra dónde está y si hay que actualizarla. En documentos de tipo Resultados, muestra los recuentos de hallazgos, incluidas las fuentes que han cambiado. Si ya hay una comprobación de hallazgos, indica cuántas frases coinciden y cuáles requieren revisar el vínculo o añadirlo. Si hay comprobación, usa el recuento de pares de frase y obra para explicar cuántos se han juzgado del total y cuántos quedan pendientes. Si hay fuentes por revisar, indica cuántas y dónde verlas. Llama a `estado_indice` solo si el usuario pregunta por Zotero o si la indexación afecta al siguiente paso.
 
+Si `comprobacion` trae `figuras_por_resolver`, di cuántos avisos de figuras quedan (imágenes que faltan, figuras dibujadas con texto, pendientes) y que se resuelven guardando las imágenes en `figuras/` y con `/theaiwriter:corregir`.
+
 Si falta `proyecto.yaml`, sugiere abrir la carpeta de trabajo y usar `/theaiwriter:nuevo`. Ante otro error, indica cómo resolverlo antes de avanzar.
 
 Si el proyecto de convocatoria devuelve `modalidad`, muestra la selección y el máximo de páginas o la pregunta pendiente. Para modificar la elección, indica `/theaiwriter:escribir modalidad`.

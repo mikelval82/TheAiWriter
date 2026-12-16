@@ -367,7 +367,15 @@ máximo y umbral opcionales y fuente. Desde 0.6.7 puede llevar `tipo_articulo`, 
 elemento con su fuente. `check_journal_format` (`formato_revista.py`) mide el borrador contra
 `formato` en `check_document`, sin modelo, y lista los trámites. La ficha se redacta desde
 `revista/inventario.md`, una línea por página hecha con el texto que da `leer_normas_revista`;
-`check_inventory` hace fallar `comprobar_ficha` si falta alguna página. `check_sources` comparte la comprobación de citas literales
+`check_inventory` hace fallar `comprobar_ficha` si falta alguna página.
+
+`check_draft_figures` (`figuras.py`) recorre el borrador por bloques sin modelo: imágenes
+enlazadas y si el archivo existe en las carpetas de Pandoc (`borrador`, raíz, `resultados`,
+`figuras`), tablas Markdown, pies «Figura N»/«Tabla N» sin imagen ni tabla al lado (con el
+bloque vecino en cita o código, figura dibujada con texto), bloques Mermaid, menciones del texto
+sin figura (salvo frases con cita, que nombran figuras de otras obras), orden y
+`[FIGURA PENDIENTE: …]`. `check_document` lo guarda en `figuras`; el formato de revista usa el
+mismo recuento, `estado_documento` cuenta los avisos y el revisor los recibe. `check_sources` comparte la comprobación de citas literales
 entre `convocatoria/` y `revista/`, sin modelo. Sin revista, los criterios se leen con
 `importlib.resources` de `guias/criterios-<tipo>.yaml`.
 

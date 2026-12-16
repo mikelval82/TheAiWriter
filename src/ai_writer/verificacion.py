@@ -35,6 +35,8 @@ from ai_writer.convocatoria import (
     final_pdf_is_stale,
     report_lines,
 )
+from ai_writer.figuras import check_draft_figures
+from ai_writer.figuras import report_lines as figure_report_lines
 from ai_writer.formato_revista import check_journal_format
 from ai_writer.formato_revista import report_lines as journal_report_lines
 from ai_writer.hallazgos import list_findings
@@ -506,11 +508,16 @@ def _check_document(
     }
     project = Project.load(folder)
     kind = project.tipo
+    (Path(folder) / "figuras").mkdir(exist_ok=True)  # projects created before 0.6.8
+    figures = check_draft_figures(text, Path(folder))
     if kind != "convocatoria" and (Path(folder) / JOURNAL_FICHA).exists():
         try:
-            data["revista"] = check_journal_format(text, JournalFicha.load(folder), project.idioma)
+            data["revista"] = check_journal_format(text, JournalFicha.load(folder), project.idioma,
+                                                   figures)
         except LibraryError as error:
             data["revista"] = {"error": str(error)}
+    figures.pop("texto_de_figuras")
+    data["figuras"] = figures
     if kind == "resultados":
         finding_report = check_findings(text, list_findings(folder))
         if finding_report is None:
@@ -712,7 +719,7 @@ def overview(data: dict) -> dict:
         "bibliografia": data.get("bibliografia"),
     }
     for key in ("cifras", "hallazgos_borrador", "hallazgos_desactualizados", "ficha", "convocatoria",
-                "revista"):
+                "revista", "figuras"):
         if key in data:
             report[key] = data[key]
     return report
@@ -832,6 +839,9 @@ def markdown(data: dict) -> str:
 
     if "ficha" in data:
         lines.extend(report_lines(data["ficha"], data["convocatoria"]))
+
+    if "figuras" in data:
+        lines.extend(figure_report_lines(data["figuras"]))
 
     if "revista" in data:
         lines.extend(journal_report_lines(data["revista"]))
