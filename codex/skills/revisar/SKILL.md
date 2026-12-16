@@ -5,7 +5,7 @@ description: Evalúa el borrador por criterios y propone trabajo concreto sin ca
 
 Antes de nada, llama a la herramienta `usar_carpeta` del servidor `theaiwriter` con la ruta absoluta de tu carpeta de trabajo. Si devuelve `avisos`, menciónalos al usuario al principio de tu respuesta. Si el servidor `theaiwriter` o sus herramientas no aparecen, no leas ni ejecutes el código del plugin por tu cuenta: di al usuario que la primera vez el servidor instala sus dependencias y puede tardar unos minutos, y que cierre y vuelva a abrir Codex; si sigue sin aparecer, que siga «Si algo falla» del manual.
 
-Revisa el borrador de la carpeta actual por criterios con el servidor MCP `theaiwriter` y explica dónde trabajar más, en español. No cambia el borrador.
+Revisa el borrador de la carpeta actual por criterios con el servidor MCP `theaiwriter` y explica dónde trabajar más, en español. No cambia el borrador. Escribe solo los archivos que pide este comando (`revista/inventario.md` y `revista/ficha.yaml`); no crees otros.
 
 Petición del usuario: lo que haya pedido el usuario al llamar a esta skill
 
@@ -19,9 +19,9 @@ Petición del usuario: lo que haya pedido el usuario al llamar a esta skill
      Redacta `revista/ficha.yaml` a partir del inventario, sin volver a la memoria de lo leído: cada norma del inventario acaba en un grupo o se descarta por no aplicar al tipo de artículo. Cada elemento lleva una cita literal de al menos seis palabras de su página. Di que algo «no consta» solo si no aparece en ninguna línea del inventario. Reparte cada norma en uno de tres grupos:
      - **Criterios** (`criterios`), lo que se juzga leyendo el texto: si la revista da una lista expresa de criterios de publicación o evaluación, van primero, uno por elemento, sin juntarlos ni saltarse ninguno y con su nombre. Si un elemento tiene menos de seis palabras, cita el tramo seguido de la lista que lo contiene, copiado tal cual, con los elementos vecinos que hagan falta. Las demás exigencias para evaluar el manuscrito que detallen un criterio de la lista van en su `descripcion`. Con las que queden, también las de las normas de autores sobre contenido (por ejemplo, que el título enuncie la conclusión), agrupa por tema en pocos criterios más, sin pasar de unos 10 en total salvo que la lista ya los supere. La `descripcion` no añade exigencias que no estén en los PDF.
      - **Formato** (`formato` y `referencias`), lo que se puede contar en el borrador: máximo de palabras (con lo que la revista cuenta, en sus palabras), de figuras y tablas, del resumen y si el resumen va sin citas, número de palabras clave, apartados obligatorios en su orden, idioma y máximo de referencias. Pon solo lo que los PDF fijen para el tipo de artículo; quita lo demás.
-     - **Trámites** (`tramites`), lo que se hace aparte o no se puede contar: declaraciones (uso de IA, conflictos de interés, financiación, disponibilidad de datos), carta de presentación, datos del formulario de envío, abreviaturas, estilo de las referencias. Un requisito por elemento, en una frase.
+     - **Trámites** (`tramites`), lo que se hace aparte o no se puede contar y es obligatorio para enviar este artículo: declaraciones exigidas (uso de IA, conflictos de interés, financiación, disponibilidad de datos), carta de presentación, datos del formulario de envío, estilo de las referencias, abreviaturas. Solo los importantes, como mucho unos 12, cada uno en una frase. Deja fuera lo que no aplica a este artículo (ecuaciones si no las hay, temas especiales, otros tipos de artículo) y los consejos generales de buena práctica: siguen en el inventario.
 
-     Plazos y tasas no van en ningún grupo. Usa este esquema:
+     Plazos y tasas no van en ningún grupo. Escribe la ficha en YAML de bloques, como este esquema (no en JSON):
 
      ```yaml
      revista: "Nombre de la revista"
@@ -60,7 +60,7 @@ Petición del usuario: lo que haya pedido el usuario al llamar a esta skill
 3. Avisa en una línea de que hace una llamada a Codex con su cuenta y corre en segundo plano. Llama a `revisar_documento`; consulta `estado_revision` cuando el usuario lo pida o pasados unos minutos.
 4. Presenta las prioridades y, por criterio, su nivel y el trabajo que haría falta. Señala las carencias con el apartado del borrador; no des puntuaciones numéricas. Recuerda que la evaluación es automática y orientativa y no sustituye a la de la convocatoria o revista. Los `[PENDIENTE: …]` piden conseguir el dato, nunca inventarlo; reconocer limitaciones y riesgos es una fortaleza.
    - En convocatorias, presenta también las observaciones de coherencia entre objetivos y métodos, actividades y cronograma y actividades y presupuesto. Indica el apartado, la línea y el pasaje del borrador para cada observación. Señala si alguna relación quedó pendiente o se revisó solo en parte. Para proponer cambios usa `theaiwriter:corregir coherencia`.
-5. Conserva el borrador y resume el estado de la revisión.
+5. Conserva el borrador y resume el estado de la revisión. No edites a mano `informes/revision.md` ni la ficha ya confirmada: si tienes algo que añadir a la revisión, dilo en tu respuesta.
 
 El informe completo queda en `informes/revision.md` y el resultado también en `informes/revision.json`.
 

@@ -577,7 +577,12 @@ def confirm_ficha(folder: Path, revision: str | None = None) -> dict:
         if path.read_bytes() != text.encode("utf-8"):
             return {"confirmada": False, "motivo": _FICHA_CHANGED}
         updated = text
-        if set_flag:
+        original = yaml.safe_load(text) or {}
+        if set_flag and text.lstrip().startswith("{"):
+            # A ficha written as JSON (flow style): set the key and write it back as JSON
+            updated = json.dumps({**original, "confirmada": True}, ensure_ascii=False,
+                                 indent=2) + "\n"
+        elif set_flag:
             updated, count = re.subn(
                 r"^(confirmada:[ \t]*)false(?=[ \t]*(?:#|\r?$))", r"\g<1>true", text,
                 flags=re.M,
@@ -591,6 +596,16 @@ def confirm_ficha(folder: Path, revision: str | None = None) -> dict:
                 lines[0] = lines[0].rstrip("\r\n") + newline
                 lines.insert(1, "confirmada: true" + newline)
                 updated = "".join(lines)
+        try:
+            readable = yaml.safe_load(updated) == {**original, "confirmada": True} if set_flag \
+                else True
+        except yaml.YAMLError:
+            readable = False
+        if not readable:
+            return {"confirmada": False,
+                    "motivo": "No se pudo marcar la ficha como confirmada sin cambiar su "
+                              "contenido: escríbela como YAML de bloques, con confirmada: false "
+                              "en una línea de primer nivel."}
         if snapshot is not None:
             _write_json(Path(folder) / APPROVALS, snapshot)
         if updated != text:

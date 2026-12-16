@@ -16,4 +16,6 @@ Petición del usuario: lo que haya pedido el usuario al llamar a esta skill
 4. Enseña una lista numerada; cada elemento debe tener apartado, «Antes:» y «Después:». Pregunta exactamente «¿Cuáles aplico? (todas, 1, 3… o ninguna)» y espera la respuesta. Aplica solo los aceptados; con «ninguna», conserva el borrador.
 5. Después llama a `comprobar_documento` con `juez` a falso y resume el resultado en `informes/comprobacion.md`. El informe descarta las frases que ya no están y deja sin juzgar las nuevas. Esta comprobación no gasta llamadas a Codex; Vuelve a pasar el juez si cambiaste frases con citas bibliográficas.
 
+Solo cambias `borrador/documento.md`. No edites a mano `informes/` ni las fichas, y no crees otros archivos.
+
 Antes de cerrar, llama a `estado_documento`. Muestra **Siguiente** con `siguiente` y `motivo_siguiente`, y **También puedes** con `alternativas` cuando las haya. Si el paso es pasar a Word, enlaza [la guía](https://github.com/mikelval82/TheAiWriter/blob/master/docs/exportar.md).

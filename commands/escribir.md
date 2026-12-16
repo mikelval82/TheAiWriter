@@ -76,6 +76,8 @@ Si el usuario nombra una sección («Discusión», «solo Métodos», «rehaz la
 14. Con el resultado del juez, resume las frases tergiversadas, no apoyadas y parciales y los avisos sobre hallazgos, cifras o convocatoria. Las correcciones se proponen con `/theaiwriter:corregir`, con el visto bueno del usuario.
 15. Resume dónde están el borrador, el informe `informes/comprobacion.md` y la bibliografía `borrador/referencias.bib`. Indica cuántos pares de frase y obra se han juzgado del total y cuántos quedan pendientes. Si hay obras sin citar que podrían aportar algo, indícalas.
 
+No edites a mano los archivos de `informes/`: los escriben las herramientas. Escribe solo los archivos que piden este comando y la guía del tipo de documento; no crees otros.
+
 Antes de empezar, avisa en una línea de lo que gasta con la cuenta de Claude del usuario.
 
 Antes de cerrar, llama a `estado_documento`. Muestra **Siguiente** con `siguiente` y `motivo_siguiente`, y **También puedes** con `alternativas` cuando las haya. Si el paso es pasar a Word, enlaza [la guía](https://github.com/mikelval82/TheAiWriter/blob/master/docs/exportar.md).

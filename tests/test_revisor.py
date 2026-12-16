@@ -580,3 +580,23 @@ def test_journal_pages_are_read_as_text_five_at_a_time(document):  # noqa: F811
     assert [p["pagina"] for p in rest["paginas"]] == [6, 7] and rest["siguiente"] is None
     assert "error" in mcp_server.leer_normas_revista("normas.pdf", 9)
     assert "error" in mcp_server.leer_normas_revista("../proyecto.yaml")
+
+
+def test_confirming_a_json_ficha_keeps_it_readable(document):  # noqa: F811
+    import json
+
+    from ai_writer.convocatoria import confirm_ficha
+
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    data = save_journal(document, confirmed=False)
+    path = document / "revista/ficha.yaml"
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    assert confirm_ficha(document) == {"confirmada": True}
+    assert JournalFicha.load(document).confirmada is True
+    assert json.loads(path.read_text(encoding="utf-8"))["criterios"] == data["criterios"]
+
+    commented = "# nota\n" + json.dumps({**data, "confirmada": False}, ensure_ascii=False)
+    path.write_text(commented, encoding="utf-8")
+    result = confirm_ficha(document)
+    assert result["confirmada"] is False and "YAML de bloques" in result["motivo"]
+    assert path.read_text(encoding="utf-8") == commented
