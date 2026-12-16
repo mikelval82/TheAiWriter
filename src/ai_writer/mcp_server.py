@@ -374,6 +374,19 @@ def confirmar_ficha(revision: str | None = None) -> dict:
 
 
 @tool
+def leer_normas_revista(fichero: str = "", desde: int = 1, hasta: int | None = None) -> dict:
+    """Texto extraído de los PDF de `revista/`, de 5 en 5 páginas como mucho, para el
+    inventario de normas. Lee el texto aunque un banner tape la imagen de la página. Sin
+    `fichero`, lista los PDF con su número de páginas."""
+    from ai_writer.convocatoria import journal_pages
+
+    try:
+        return journal_pages(_document_folder(), fichero, desde, hasta)
+    except LibraryError as error:
+        return _error(error)
+
+
+@tool
 def comprobar_ficha() -> dict:
     """Comprueba la ficha contra sus PDF, sin modelo. En convocatoria devuelve revisión y reglas."""
     from ai_writer.convocatoria import JOURNAL_FICHA, check_ficha, check_journal_ficha

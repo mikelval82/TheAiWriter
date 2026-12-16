@@ -58,6 +58,10 @@ El camino tiene cinco pasos: **nuevo → escribir → comprobar → revisar → 
 4. `/theaiwriter:revisar`: evalúa por criterios con una llamada a Claude en segundo plano y deja
    prioridades, fortalezas, carencias y trabajo concreto en `informes/revision.md` y `.json`.
    No cambia el borrador ni da una nota. Conviene comprobar antes: usa el apoyo previo de las citas.
+   Con una revista y sus normas en `revista/`, la primera vez hace un inventario de normas página a
+   página (`revista/inventario.md`) y, desde él, la ficha: criterios para el revisor, formato que
+   mide `comprobar` (palabras, figuras y tablas, resumen, palabras clave, apartados, idioma) y
+   trámites para antes del envío.
 5. `/theaiwriter:exportar` genera `exportacion/documento.docx` con Pandoc y bibliografía. Consulta la [guía de exportación](docs/exportar.md) para elegir un estilo o usar citas vivas de Zotero.
 
 Cuatro ayudas acompañan el camino:

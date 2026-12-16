@@ -49,7 +49,7 @@ Las rutas siguientes son relativas a `src/ai_writer/`, salvo donde se indica otr
 
 El MCP expone `diagnostico`, `probar_claude`, `crear_documento`, `colecciones_zotero`, `estado_indice`,
 `guia_escritura`, `estado_documento`, `estado_hallazgos`, `leer_evidencia_resultados`,
-`guardar_hallazgos`, `decidir_hallazgos`, `comprobar_ficha`, `mostrar_ficha`, `confirmar_ficha`,
+`guardar_hallazgos`, `decidir_hallazgos`, `leer_normas_revista`, `comprobar_ficha`, `mostrar_ficha`, `confirmar_ficha`,
 `buscar_pasajes`, `leer_pasaje`, `leer_paginas`, `referencia`,
 `preparar_citas_vivas`, `comprobar_citas`, `comprobar_documento`, `estado_comprobacion`,
 `evidencia_citas`, `revisar_documento`, `estado_revision` y `exportar_documento`.
@@ -362,7 +362,12 @@ presentan como resultados prometidos.
 `review_criteria` usa la ficha de convocatoria o, para los artículos que la tengan, la ficha de
 revista. Ambas deben ser válidas, tener criterios, estar confirmadas y no tener citas fallidas.
 `JournalFicha` guarda `revista`, `confirmada` y al menos un criterio con nombre, descripción,
-máximo y umbral opcionales y fuente. `check_sources` comparte la comprobación de citas literales
+máximo y umbral opcionales y fuente. Desde 0.6.7 puede llevar `tipo_articulo`, `formato`
+(palabras, figuras y tablas, resumen, palabras clave, apartados e idioma) y `tramites`, cada
+elemento con su fuente. `check_journal_format` (`formato_revista.py`) mide el borrador contra
+`formato` en `check_document`, sin modelo, y lista los trámites. La ficha se redacta desde
+`revista/inventario.md`, una línea por página hecha con el texto que da `leer_normas_revista`;
+`check_inventory` hace fallar `comprobar_ficha` si falta alguna página. `check_sources` comparte la comprobación de citas literales
 entre `convocatoria/` y `revista/`, sin modelo. Sin revista, los criterios se leen con
 `importlib.resources` de `guias/criterios-<tipo>.yaml`.
 

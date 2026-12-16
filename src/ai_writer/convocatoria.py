@@ -13,7 +13,7 @@ from typing import Literal, NamedTuple
 
 import fitz
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ai_writer.library import LibraryError, Project
 from ai_writer.passages import page_texts
@@ -40,6 +40,7 @@ APPROVALS = FICHA.with_name("aprobaciones.json")
 PROPOSAL = FICHA.with_name("propuesta.json")
 COSTS = FICHA.with_name("costes-directos.json")
 JOURNAL_FICHA = Path("revista") / "ficha.yaml"
+INVENTORY = JOURNAL_FICHA.with_name("inventario.md")
 FINAL_PDF = Path("exportacion") / "documento.pdf"
 _HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 _NUMBER = re.compile(r"(?<!\w)[0-9]+(?:[., \u00a0\u202f][0-9]+)*(?!\w)")
@@ -149,11 +150,84 @@ class ReferenceLimit(BaseModel):
     fuente: Source
 
 
+class ArticleType(BaseModel):
+    nombre: str = Field(min_length=1)
+    fuente: Source
+
+
+class WordLimit(BaseModel):
+    maximo: int = Field(ge=1)
+    cuenta: str | None = None  # what the journal counts, in its words
+    fuente: Source
+
+
+class FigureLimit(BaseModel):
+    maximo: int = Field(ge=0)
+    fuente: Source
+
+
+class AbstractRule(BaseModel):
+    palabras_maximo: int | None = Field(default=None, ge=1)
+    sin_citas: bool = False
+    fuente: Source
+
+
+class KeywordRule(BaseModel):
+    minimo: int | None = Field(default=None, ge=0)
+    maximo: int | None = Field(default=None, ge=1)
+    fuente: Source
+
+
+class RequiredSection(BaseModel):
+    titulo: str = Field(min_length=1)
+    fuente: Source
+
+
+class JournalLanguage(BaseModel):
+    codigo: str = Field(min_length=2)
+    fuente: Source
+
+
+class JournalFormat(BaseModel):
+    """Format rules that can be checked on the draft without a model."""
+    model_config = ConfigDict(extra="forbid")
+    palabras: WordLimit | None = None
+    figuras_tablas: FigureLimit | None = None
+    resumen: AbstractRule | None = None
+    palabras_clave: KeywordRule | None = None
+    apartados: list[RequiredSection] = Field(default_factory=list)
+    idioma: JournalLanguage | None = None
+
+
+class Formality(BaseModel):
+    requisito: str = Field(min_length=1)
+    fuente: Source
+
+
 class JournalFicha(BaseModel):
     revista: str = Field(min_length=1)
     confirmada: bool = False
+    tipo_articulo: ArticleType | None = None
     criterios: list[Criterion] = Field(min_length=1)
     referencias: ReferenceLimit | None = None  # only if the PDFs set a maximum
+    formato: JournalFormat | None = None  # fichas before 0.6.7 have none
+    tramites: list[Formality] = Field(default_factory=list)
+
+    def sources(self) -> list[tuple[str, Source]]:
+        found = [(f"criterios[{i}].fuente ({c.nombre})", c.fuente)
+                 for i, c in enumerate(self.criterios)]
+        if self.tipo_articulo is not None:
+            found.append(("tipo_articulo.fuente", self.tipo_articulo.fuente))
+        if self.referencias is not None:
+            found.append(("referencias.fuente", self.referencias.fuente))
+        if (rules := self.formato) is not None:
+            for name in ("palabras", "figuras_tablas", "resumen", "palabras_clave", "idioma"):
+                if (rule := getattr(rules, name)) is not None:
+                    found.append((f"formato.{name}.fuente", rule.fuente))
+            found += [(f"formato.apartados[{i}].fuente ({s.titulo})", s.fuente)
+                      for i, s in enumerate(rules.apartados)]
+        found += [(f"tramites[{i}].fuente", t.fuente) for i, t in enumerate(self.tramites)]
+        return found
 
     @classmethod
     def load(cls, folder: Path) -> "JournalFicha":
@@ -359,6 +433,52 @@ def set_call_modality(folder: Path, modality: str) -> dict:
     return status
 
 
+def _where(source: Source) -> str:
+    return f"{source.fichero}, p. {source.pagina}"
+
+
+def _inventory_line(folder: Path) -> str:
+    inventory = check_inventory(folder)
+    if not inventory["presente"]:
+        return f"Inventario de normas: no hay {INVENTORY.as_posix()}."
+    missing = sum(len(pages) for pages in inventory["faltan"].values())
+    return (f"Inventario de normas: {inventory['paginas'] - missing} de "
+            f"{inventory['paginas']} páginas.")
+
+
+def _journal_format_lines(ficha: JournalFicha, ficha_folder: Path | None = None) -> list[str]:
+    lines = []
+    if (kind := ficha.tipo_articulo) is not None:
+        lines.append(f"Tipo de artículo: {kind.nombre} ({_where(kind.fuente)}).")
+    if ficha.referencias is not None:
+        source = ficha.referencias.fuente
+        lines.append(f"Máximo de referencias: {ficha.referencias.maximo} "
+                     f"({_where(source)}). «{source.cita}»")
+    lines += [_inventory_line(ficha_folder)] if ficha_folder is not None else []
+    rules = ficha.formato
+    if rules is None:
+        lines.append("Formato: sin reglas de formato en la ficha.")
+        return lines
+    lines += ["", "Formato (lo comprueba /theaiwriter:comprobar):"]
+    if (rule := rules.palabras) is not None:
+        counted = f"; cuenta: {rule.cuenta}" if rule.cuenta else ""
+        lines.append(f"- Palabras: máximo {rule.maximo}{counted} ({_where(rule.fuente)}).")
+    if (rule := rules.figuras_tablas) is not None:
+        lines.append(f"- Figuras y tablas: máximo {rule.maximo} ({_where(rule.fuente)}).")
+    if (rule := rules.resumen) is not None:
+        parts = [f"máximo {rule.palabras_maximo} palabras"] if rule.palabras_maximo else []
+        parts += ["sin citas"] if rule.sin_citas else []
+        lines.append(f"- Resumen: {', '.join(parts) or 'sin límites'} ({_where(rule.fuente)}).")
+    if (rule := rules.palabras_clave) is not None:
+        span = " a ".join(str(n) for n in (rule.minimo, rule.maximo) if n is not None)
+        lines.append(f"- Palabras clave: {span or 'sin número'} ({_where(rule.fuente)}).")
+    for section in rules.apartados:
+        lines.append(f"- Apartado obligatorio: {section.titulo} ({_where(section.fuente)}).")
+    if (rule := rules.idioma) is not None:
+        lines.append(f"- Idioma: {rule.codigo} ({_where(rule.fuente)}).")
+    return lines
+
+
 def ficha_text(folder: Path) -> str:
     """Render the call or journal ficha in Spanish, without a model."""
     kind = Project.load(folder).tipo
@@ -366,10 +486,8 @@ def ficha_text(folder: Path) -> str:
     label = "Convocatoria" if kind == "convocatoria" else "Revista"
     name = ficha.convocatoria if kind == "convocatoria" else ficha.revista
     lines = [f"{label}: {name}"]
-    if isinstance(ficha, JournalFicha) and ficha.referencias is not None:
-        source = ficha.referencias.fuente
-        lines.append(f"Máximo de referencias: {ficha.referencias.maximo} "
-                     f"({source.fichero}, p. {source.pagina}). «{source.cita}»")
+    if isinstance(ficha, JournalFicha):
+        lines.extend(_journal_format_lines(ficha, Path(folder)))
     if isinstance(ficha, CallFicha):
         lines.append(f"Plazo: {ficha.plazo or 'no consta'}")
         if ficha.limites.paginas_por_modalidad:
@@ -400,6 +518,9 @@ def ficha_text(folder: Path) -> str:
                      f"Fuente: {criterion.fuente.fichero}, página {criterion.fuente.pagina}.")
     if not ficha.criterios:
         lines.append("No constan criterios de evaluación.")
+    if isinstance(ficha, JournalFicha) and ficha.tramites:
+        lines += ["", "Trámites antes del envío (no se comprueban):"]
+        lines += [f"- {t.requisito} ({_where(t.fuente)})" for t in ficha.tramites]
     if isinstance(ficha, CallFicha):
         report, _ = _check_call_ficha(Path(folder), ficha)
         for rule in ficha.reglas_aplicables:
@@ -644,11 +765,75 @@ def check_journal_ficha(folder: Path) -> dict:
         ficha = JournalFicha.load(folder)
     except LibraryError as error:
         return {"error": str(error)}
-    sources = [(f"criterios[{i}].fuente ({c.nombre})", c.fuente)
-               for i, c in enumerate(ficha.criterios)]
-    if ficha.referencias is not None:
-        sources.append(("referencias.fuente", ficha.referencias.fuente))
-    return check_sources(folder, "revista", sources, ficha.confirmada)
+    report = check_sources(folder, "revista", ficha.sources(), ficha.confirmada)
+    report["inventario"] = inventory = check_inventory(folder)
+    if inventory.get("faltan"):
+        report["fallidos"].append({
+            "donde": INVENTORY.as_posix(), "fichero": INVENTORY.name, "pagina": 1, "cita": "",
+            "motivo": "Faltan páginas en el inventario: " + "; ".join(
+                f"{name}, p. {', '.join(map(str, pages))}"
+                for name, pages in inventory["faltan"].items()),
+        })
+    return report
+
+
+def journal_pages(folder: Path, fichero: str = "", desde: int = 1,
+                  hasta: int | None = None) -> dict:
+    """Extracted text of the journal PDFs, at most 5 pages per call; without a file, the list."""
+    root = (Path(folder) / "revista").resolve()
+    pdfs = sorted(root.glob("*.pdf"))
+    if not fichero:
+        listing = []
+        for pdf in pdfs:
+            try:
+                with fitz.open(pdf) as doc:
+                    listing.append({"fichero": pdf.name, "paginas": doc.page_count})
+            except (OSError, RuntimeError, ValueError) as error:
+                listing.append({"fichero": pdf.name, "error": str(error)})
+        return {"pdfs": listing}
+    path = (root / fichero).resolve()
+    if path not in pdfs:
+        raise LibraryError(f"No hay un PDF «{fichero}» en revista/.")
+    try:
+        with fitz.open(path) as doc:
+            texts = page_texts(doc)
+    except (OSError, RuntimeError, ValueError) as error:
+        raise LibraryError(f"No se pudo leer {fichero}: {error}") from error
+    last = min(hasta or desde + 4, desde + 4, len(texts))
+    if desde < 1 or desde > last:
+        raise LibraryError(f"{fichero} tiene {len(texts)} páginas.")
+    return {
+        "fichero": path.name, "paginas_totales": len(texts),
+        "paginas": [{"pagina": n, "texto": texts[n - 1]} for n in range(desde, last + 1)],
+        "siguiente": last + 1 if last < len(texts) else None,
+    }
+
+
+def check_inventory(folder: Path) -> dict:
+    """Which pages of the journal PDFs lack a line in `revista/inventario.md`."""
+    path = Path(folder) / INVENTORY
+    if not path.exists():
+        return {"presente": False}
+    listed: dict[str, set[int]] = {}
+    name = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if heading := re.match(r"^#{1,6}\s+(.+?\.pdf)\s*$", line, re.I):
+            name = heading[1].strip()
+            listed.setdefault(name, set())
+        elif name and (page := re.match(r"^\s*[-*]\s*p(?:á|a)?g?(?:ina)?\.?\s*(\d+)\b", line,
+                                         re.I)):
+            listed[name].add(int(page[1]))
+    pages, missing = 0, {}
+    for pdf in sorted((Path(folder) / "revista").glob("*.pdf")):
+        try:
+            with fitz.open(pdf) as doc:
+                total = doc.page_count
+        except (OSError, RuntimeError, ValueError):
+            continue
+        pages += total
+        if absent := [n for n in range(1, total + 1) if n not in listed.get(pdf.name, set())]:
+            missing[pdf.name] = absent
+    return {"presente": True, "paginas": pages, "faltan": missing}
 
 
 def check_sources(

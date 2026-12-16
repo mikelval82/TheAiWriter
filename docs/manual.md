@@ -65,7 +65,7 @@ Reinicia Claude Code y escribe `/theaiwriter:diagnostico` (en Codex, pide «usa 
 2. **Contesta las preguntas y añade los materiales.** Al terminar `nuevo` (o al empezar `escribir`), Claude te hace las cuatro preguntas del abstract de una en una y escribe tus respuestas en `materiales/abstract.md`; en una convocatoria, también las del equipo. Añade los archivos de tu tipo de documento. `/theaiwriter:estado` te dice lo que falta.
 3. **Escribe.** En un estudio con resultados propios, usa primero `/theaiwriter:hallazgos` para revisar los hallazgos. Luego `/theaiwriter:escribir con pausa` deja el plan en `borrador/plan.md` y espera. Léelo, pide cambios y contesta «aprobado». Al acabar comprueba el borrador. Para ir sección a sección, o rehacer una, añade su nombre: `/theaiwriter:escribir Discusión` usa el plan que ya hay y deja el resto del texto igual.
 4. **Lee la comprobación y corrige.** Las comprobaciones sin modelo salen al momento. El juez tarda unos minutos y Claude te avisa en tu siguiente mensaje. Mira las frases tergiversadas, no apoyadas y parciales, y usa `/theaiwriter:corregir`. Después, `/theaiwriter:comprobar` vuelve a juzgar las frases cambiadas.
-5. **Revisa por criterios.** `/theaiwriter:revisar`, o con el nombre de una revista y sus normas en `revista/`. Si hay ficha de criterios, te la enseña y espera tu «sí».
+5. **Revisa por criterios.** `/theaiwriter:revisar`, o con el nombre de una revista y sus normas en `revista/`. La primera vez, Claude lee el texto de los PDF página a página, apunta en `revista/inventario.md` las normas de cada página y, a partir de ahí, hace la ficha en tres partes: criterios para el revisor, formato que mide `comprobar` y trámites para antes del envío. Si la revista tiene varios tipos de artículo, te pregunta el tuyo. Te enseña la ficha y espera tu «sí».
 6. **Pásalo a Word** con `/theaiwriter:exportar`. Para actualizar una copia anterior, usa `/theaiwriter:exportar reemplazar`. [Guía de exportación](exportar.md)
 
 En una convocatoria, `/theaiwriter:escribir solo ficha` permite revisar las reglas sin modificar el borrador. Si editas una regla o cambia su página de origen, vuelve a aprobar lo afectado. Las fichas anteriores se pueden abrir y requieren una confirmación inicial para guardar las aprobaciones por regla.
@@ -126,6 +126,7 @@ En el mismo informe aparecen las fuentes marcadas como pendientes y algunas afir
 | `borrador/documento.md` | escribir, corregir | El texto, con citas como `[@smith2020empathy]`. Puedes editarlo. `[@?]` marca una fuente por buscar |
 | `borrador/referencias.bib` | comprobar | La bibliografía citada, para Pandoc. Se regenera sola |
 | `convocatoria/ficha.yaml`, `revista/ficha.yaml` | escribir, revisar | Requisitos o criterios sacados de los PDF, cada uno con página y cita literal. Los confirmas tú |
+| `revista/inventario.md` | revisar | Las normas de cada página de los PDF de la revista, o «nada». La ficha sale de aquí, y no se confirma si falta alguna página |
 | `informes/comprobacion.md` | comprobar | Citas, literalidad, cobertura, cifras, conformidad con la convocatoria y veredicto del juez |
 | `informes/revision.md` | revisar | Tres prioridades y, por criterio, nivel (bien, mejorable o flojo), fortalezas, carencias y trabajo |
 | `exportacion/documento-zotero.md` | si pides «prepara las citas vivas» | Copia del borrador con las claves de Better BibTeX |
@@ -152,6 +153,7 @@ En `informes/` hay también archivos internos que no hace falta abrir: `consulta
 | Hallazgos del estudio | No | Coteja las frases vinculadas con lo aprobado y señala cifras sin vínculo en la prosa de Resultados, incluidos los enteros |
 | Cifras en borradores anteriores | No | Busca decimales y porcentajes en las tablas de proyectos que aún trabajan sin vínculos |
 | Convocatoria | No | Apartados, orden, extensión estimada y límites de caracteres |
+| Formato de la revista | No | Con ficha de revista: palabras del cuerpo, figuras y tablas, resumen (palabras y citas), palabras clave, apartados obligatorios e idioma. Los trámites (declaraciones, carta, estilo de referencias) salen como lista para antes del envío |
 | Apoyo de las citas | Sí, el juez | Cuántos pares de frase y obra se han juzgado, cuáles están apoyados y cuántos siguen pendientes |
 | Revisión por criterios | Sí, el revisor | Dónde conviene trabajar más |
 

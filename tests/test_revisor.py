@@ -110,6 +110,7 @@ def test_confirmed_journal_supplies_checked_criteria(document, kind):  # noqa: F
     assert '"umbral": 5.0' in reviewer.prompts[0][1]
     assert mcp_server.comprobar_ficha() == {
         "requisitos": 1, "comprobados": 1, "fallidos": [], "avisos": [], "confirmada": True,
+        "inventario": {"presente": False},
     }
 
 
@@ -415,3 +416,164 @@ def test_journal_reference_limit_is_checked_and_reaches_the_writer(document):  #
     assert "Máximo de referencias: 40" in mcp_server.mostrar_ficha()
     references = mcp_server.guia_escritura()["referencias"]
     assert (references["orientativo"], references["maximo"]) == ("25 a 50", 40)
+
+
+def journal_with_format(folder, **format_rules):
+    data = save_journal(folder)
+    source = {**SOURCE, "cita": QUOTE}
+    data["tipo_articulo"] = {"nombre": "Perspective", "fuente": source}
+    data["formato"] = {
+        "palabras": {"maximo": 40, "cuenta": "main text", "fuente": source},
+        "figuras_tablas": {"maximo": 1, "fuente": source},
+        "resumen": {"palabras_maximo": 12, "sin_citas": True, "fuente": source},
+        "palabras_clave": {"minimo": 2, "maximo": 4, "fuente": source},
+        "apartados": [{"titulo": "Introducción", "fuente": source},
+                      {"titulo": "Discusión", "fuente": source}],
+        "idioma": {"codigo": "en", "fuente": source},
+        **format_rules,
+    }
+    data["tramites"] = [{"requisito": "Declarar el uso de IA generativa", "fuente": source}]
+    (folder / "revista/ficha.yaml").write_text(yaml.safe_dump(data, allow_unicode=True),
+                                               encoding="utf-8")
+    return data
+
+
+def test_journal_format_sources_are_checked_and_shown(document):  # noqa: F811
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    save_journal(document)
+    assert "sin reglas de formato" in mcp_server.mostrar_ficha()
+    journal_with_format(document)
+    assert mcp_server.comprobar_ficha()["comprobados"] == 10
+    text = mcp_server.mostrar_ficha()
+    for expected in ("Tipo de artículo: Perspective", "Palabras: máximo 40; cuenta: main text",
+                     "Figuras y tablas: máximo 1", "Resumen: máximo 12 palabras, sin citas",
+                     "Palabras clave: 2 a 4", "Apartado obligatorio: Discusión", "Idioma: en",
+                     "Trámites antes del envío", "Declarar el uso de IA generativa"):
+        assert expected in text
+
+
+def test_journal_format_rejects_unknown_rules(tmp_path):
+    data = {"revista": "R", "criterios": [{"nombre": "C", "descripcion": "D", "fuente": SOURCE}],
+            "formato": {"paginas": {"maximo": 3, "fuente": SOURCE}}}
+    with pytest.raises(ValueError):
+        JournalFicha.model_validate(data)
+
+
+FORMAT_DRAFT = """# Title as a question?
+
+## Resumen
+
+Short abstract with one citation [@a]. And more words here.
+
+Palabras clave: docking; AlphaFold
+
+## Introducción
+
+One two three four five [@a; @b].
+
+| A | B |
+| --- | --- |
+| 1 | 2 |
+
+Tabla 1. Caption words that do not count.
+
+![Figure](fig.png)
+
+---
+
+## Discusión
+
+Six seven eight nine ten.
+
+## Agradecimientos
+
+Thanks to everyone involved in this.
+
+## Referencias
+"""
+
+
+def test_journal_format_is_measured_in_the_report(document):  # noqa: F811
+    from ai_writer.formato_revista import check_journal_format
+    from ai_writer.convocatoria import JournalFicha
+
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    journal_with_format(document)
+    report = check_journal_format(FORMAT_DRAFT, JournalFicha.load(document), "es")
+    assert report["palabras"] == {"palabras": 10, "maximo": 40, "cuenta": "main text",
+                                  "estado": "ok"}
+    assert {"resumen", "palabras clave", "agradecimientos", "tablas y leyendas"} <= set(
+        report["excluido"])
+    assert report["figuras_tablas"] == {"figuras": 1, "tablas": 1, "maximo": 1,
+                                        "estado": "excedido"}
+    assert report["resumen"]["citas"] == 1 and report["resumen"]["estado"] == "revisar"
+    assert report["resumen"]["palabras"] == 9
+    assert report["palabras_clave"]["numero"] == 2 and report["palabras_clave"]["estado"] == "ok"
+    assert report["apartados"] == {"faltan": [], "orden": True}
+    assert report["idioma"]["estado"] == "distinto"
+    assert report["tramites"][0]["requisito"] == "Declarar el uso de IA generativa"
+
+    titled = FORMAT_DRAFT.replace("## Discusión", "## 3. Discusión: lo que cambia")
+    assert check_journal_format(titled, JournalFicha.load(document), "es")["apartados"] == {
+        "faltan": [], "orden": True}
+    reordered = FORMAT_DRAFT.replace("## Introducción", "## Intro").replace(
+        "Palabras clave: docking; AlphaFold", "")
+    report = check_journal_format(reordered, JournalFicha.load(document), "en")
+    assert report["apartados"]["faltan"] == ["Introducción"]
+    assert report["palabras_clave"]["estado"] == "ausentes"
+    assert report["idioma"]["estado"] == "ok"
+
+
+def test_comprobar_reports_journal_format_and_formalities(document):  # noqa: F811
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    (document / "borrador/documento.md").write_text(FORMAT_DRAFT.replace("[@a]", "").replace(
+        "[@a; @b]", ""), encoding="utf-8")
+    save_journal(document)
+    verificacion.check_document(document)
+    report = (document / "informes/comprobacion.md").read_text(encoding="utf-8")
+    assert "no tiene reglas de formato" in report
+    journal_with_format(document)
+    data = verificacion.check_document(document)
+    assert data["revista"]["palabras"]["estado"] == "ok"
+    report = (document / "informes/comprobacion.md").read_text(encoding="utf-8")
+    for expected in ("## Formato de la revista", "Palabras del cuerpo: 10 de 40",
+                     "Figuras y tablas: 1 figuras y 1 tablas de 1; excedido",
+                     "## Trámites antes del envío", "Declarar el uso de IA generativa"):
+        assert expected in report
+    assert "revista" in verificacion.overview(verificacion.status(document))
+
+
+def test_inventory_must_cover_every_page_before_confirming(document):  # noqa: F811
+    from ai_writer.convocatoria import confirm_ficha
+
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    save_journal(document, confirmed=False)
+    make_pdf(document / "revista/tipos.pdf", [("One", QUOTE), ("Two", QUOTE)])
+    assert "no hay revista/inventario.md" in mcp_server.mostrar_ficha()
+    inventory = document / "revista/inventario.md"
+    inventory.write_text("## instrucciones.pdf\n- p. 1: el impacto científico\n\n"
+                         "## tipos.pdf\n- p. 1: nada\n", encoding="utf-8")
+    report = mcp_server.comprobar_ficha()
+    assert report["inventario"] == {"presente": True, "paginas": 3, "faltan": {"tipos.pdf": [2]}}
+    assert "tipos.pdf, p. 2" in report["fallidos"][0]["motivo"]
+    assert confirm_ficha(document)["confirmada"] is False
+    inventory.write_text(inventory.read_text(encoding="utf-8") + "- p. 2: nada\n",
+                         encoding="utf-8")
+    assert mcp_server.comprobar_ficha()["fallidos"] == []
+    assert "Inventario de normas: 3 de 3 páginas." in mcp_server.mostrar_ficha()
+    assert confirm_ficha(document) == {"confirmada": True}
+
+
+def test_journal_pages_are_read_as_text_five_at_a_time(document):  # noqa: F811
+    mcp_server.crear_documento("perspectiva", "T", confirmado=True)
+    make_pdf(document / "revista/normas.pdf", [(f"Page {n}", f"Rule number {n}") for n in
+                                               range(1, 8)])
+    assert mcp_server.leer_normas_revista() == {"pdfs": [{"fichero": "normas.pdf",
+                                                          "paginas": 7}]}
+    first = mcp_server.leer_normas_revista("normas.pdf")
+    assert [p["pagina"] for p in first["paginas"]] == [1, 2, 3, 4, 5]
+    assert "Rule number 3" in first["paginas"][2]["texto"] and first["siguiente"] == 6
+    rest = mcp_server.leer_normas_revista("normas.pdf", 6, 20)
+    assert [p["pagina"] for p in rest["paginas"]] == [6, 7] and rest["siguiente"] is None
+    assert "error" in mcp_server.leer_normas_revista("normas.pdf", 9)
+    assert "error" in mcp_server.leer_normas_revista("../proyecto.yaml")

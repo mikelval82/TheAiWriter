@@ -25,7 +25,9 @@ from ai_writer.cifras import check_figures, lines_without_code
 from ai_writer.citations import find_citations
 from ai_writer.consulta import BIBLIOGRAPHY, consulted, open_index, scope, write_bibliography
 from ai_writer.convocatoria import (
+    JOURNAL_FICHA,
     CallFicha,
+    JournalFicha,
     budget_inputs_changed,
     check_call,
     check_ficha,
@@ -33,6 +35,8 @@ from ai_writer.convocatoria import (
     final_pdf_is_stale,
     report_lines,
 )
+from ai_writer.formato_revista import check_journal_format
+from ai_writer.formato_revista import report_lines as journal_report_lines
 from ai_writer.hallazgos import list_findings
 from ai_writer.hallazgos_borrador import check_findings, findings_changed
 from ai_writer.hallazgos_borrador import report_lines as findings_report_lines
@@ -500,7 +504,13 @@ def _check_document(
         "juez": judge,
         "apoyo": support,
     }
-    kind = Project.load(folder).tipo
+    project = Project.load(folder)
+    kind = project.tipo
+    if kind != "convocatoria" and (Path(folder) / JOURNAL_FICHA).exists():
+        try:
+            data["revista"] = check_journal_format(text, JournalFicha.load(folder), project.idioma)
+        except LibraryError as error:
+            data["revista"] = {"error": str(error)}
     if kind == "resultados":
         finding_report = check_findings(text, list_findings(folder))
         if finding_report is None:
@@ -701,7 +711,8 @@ def overview(data: dict) -> dict:
         "informe": REPORT,
         "bibliografia": data.get("bibliografia"),
     }
-    for key in ("cifras", "hallazgos_borrador", "hallazgos_desactualizados", "ficha", "convocatoria"):
+    for key in ("cifras", "hallazgos_borrador", "hallazgos_desactualizados", "ficha", "convocatoria",
+                "revista"):
         if key in data:
             report[key] = data[key]
     return report
@@ -821,6 +832,9 @@ def markdown(data: dict) -> str:
 
     if "ficha" in data:
         lines.extend(report_lines(data["ficha"], data["convocatoria"]))
+
+    if "revista" in data:
+        lines.extend(journal_report_lines(data["revista"]))
 
     lines += ["", "## Apoyo de las frases citadas", ""]
     judge = data.get("juez", {})

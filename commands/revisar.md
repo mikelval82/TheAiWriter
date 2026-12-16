@@ -9,16 +9,24 @@ Petición del usuario: $ARGUMENTS
 
 1. Lee `proyecto.yaml` y determina el origen de los criterios:
    - Tipo `convocatoria`: llama a `comprobar_ficha`. Si falta, hay fallidos o requiere confirmación, sigue el procedimiento de `/theaiwriter:escribir solo ficha` antes de revisar la memoria. Si falta la modalidad, sigue `/theaiwriter:escribir modalidad`. Debe haber al menos un criterio de evaluación con fuente.
-   - Si el usuario nombra una revista, pídele que deje en `revista/` las normas de autores o la guía de revisores en PDF. Mira todos los PDF de `revista/` y di qué páginas no has leído, sin afirmar qué hay en ellas. Redacta `revista/ficha.yaml` solo con criterios que estén en esos PDF, cada uno con una cita literal de al menos seis palabras:
-     - Si la revista da una lista expresa de criterios de publicación o evaluación, van primero, uno por elemento, sin juntarlos ni saltarse ninguno y con su nombre. Si un elemento tiene menos de seis palabras, cita el tramo seguido de la lista que lo contiene, copiado tal cual, con los elementos vecinos que hagan falta.
-     - Las demás preguntas o exigencias para evaluar el manuscrito que detallen un criterio de la lista van en su `descripcion`. Con las que queden, agrupa por tema (literatura, datos y código, claridad…) en pocos criterios más, sin pasar de unos 10 en total salvo que la lista ya los supere.
-     - La `descripcion` no añade exigencias que no estén en los PDF. Los formatos, plazos, tasas y trámites no son criterios.
+   - Si el usuario nombra una revista, pídele que deje en `revista/` las normas de autores, la guía de revisores y, si las hay, las páginas de tipos de artículo, en PDF. Antes de la ficha, haz el inventario de normas en `revista/inventario.md`:
+     - Lee el texto de cada PDF con `leer_normas_revista`: sin fichero te dice cuántas páginas tiene cada uno; luego pide de 5 en 5 hasta que `siguiente` sea nulo, sin saltarte ninguna. Lee ese texto y no la imagen del PDF: en las capturas de webs, un banner puede tapar la página, pero no su texto. Abre la imagen solo si una página trae una tabla o figura que el texto no deja entender. Por cada PDF, un encabezado `## fichero.pdf` y una línea por página: `- p. N: …` con cada norma o regla útil para escribir o enviar el manuscrito, en pocas palabras y con su cifra si la tiene, o `- p. N: nada` si no trae ninguna. Descarta lo demás (publicidad, servicios, avisos de cookies, ejemplos repetidos). Si algo de la página no se lee bien (texto tapado o cortado), dilo en su línea.
+     - `comprobar_ficha` falla si falta alguna página en el inventario.
+     - Si el inventario muestra varios tipos de artículo con límites distintos, pregunta al usuario cuál es el suyo y espera la respuesta, salvo que ya lo haya dicho; usa solo los límites de ese tipo.
 
-     Usa este esquema:
+     Redacta `revista/ficha.yaml` a partir del inventario, sin volver a la memoria de lo leído: cada norma del inventario acaba en un grupo o se descarta por no aplicar al tipo de artículo. Cada elemento lleva una cita literal de al menos seis palabras de su página. Di que algo «no consta» solo si no aparece en ninguna línea del inventario. Reparte cada norma en uno de tres grupos:
+     - **Criterios** (`criterios`), lo que se juzga leyendo el texto: si la revista da una lista expresa de criterios de publicación o evaluación, van primero, uno por elemento, sin juntarlos ni saltarse ninguno y con su nombre. Si un elemento tiene menos de seis palabras, cita el tramo seguido de la lista que lo contiene, copiado tal cual, con los elementos vecinos que hagan falta. Las demás exigencias para evaluar el manuscrito que detallen un criterio de la lista van en su `descripcion`. Con las que queden, también las de las normas de autores sobre contenido (por ejemplo, que el título enuncie la conclusión), agrupa por tema en pocos criterios más, sin pasar de unos 10 en total salvo que la lista ya los supere. La `descripcion` no añade exigencias que no estén en los PDF.
+     - **Formato** (`formato` y `referencias`), lo que se puede contar en el borrador: máximo de palabras (con lo que la revista cuenta, en sus palabras), de figuras y tablas, del resumen y si el resumen va sin citas, número de palabras clave, apartados obligatorios en su orden, idioma y máximo de referencias. Pon solo lo que los PDF fijen para el tipo de artículo; quita lo demás.
+     - **Trámites** (`tramites`), lo que se hace aparte o no se puede contar: declaraciones (uso de IA, conflictos de interés, financiación, disponibilidad de datos), carta de presentación, datos del formulario de envío, abreviaturas, estilo de las referencias. Un requisito por elemento, en una frase.
+
+     Plazos y tasas no van en ningún grupo. Usa este esquema:
 
      ```yaml
      revista: "Nombre de la revista"
      confirmada: false
+     tipo_articulo:          # solo si los PDF distinguen tipos de artículo
+       nombre: "Perspective"
+       fuente: {fichero: "tipos-de-articulo.pdf", pagina: 8, cita: "Copia aquí la cita literal"}
      criterios:
        - nombre: "Nombre del criterio"
          maximo: null         # puntuación solo si consta en el PDF
@@ -31,10 +39,20 @@ Petición del usuario: $ARGUMENTS
      referencias:             # solo si los PDF fijan un máximo de referencias; si no, quítalo
        maximo: 50
        fuente: {fichero: "normas-autores.pdf", pagina: 3, cita: "Copia aquí la cita literal del límite"}
+     formato:                 # quita las reglas que los PDF no fijen
+       palabras: {maximo: 3000, cuenta: "lo que la revista dice que cuenta", fuente: {…}}
+       figuras_tablas: {maximo: 2, fuente: {…}}
+       resumen: {palabras_maximo: 250, sin_citas: true, fuente: {…}}
+       palabras_clave: {minimo: 5, maximo: 8, fuente: {…}}
+       apartados:             # obligatorios, en el orden que pide la revista
+         - {titulo: "Introduction", fuente: {…}}
+       idioma: {codigo: "en", fuente: {…}}
+     tramites:
+       - {requisito: "Declarar el uso de IA generativa en los agradecimientos", fuente: {…}}
      ```
 
-     Los valores del ejemplo son ilustrativos: sustitúyelos por los de los PDF. Llama a `comprobar_ficha`, corrige los fallidos y revisa los avisos de página. Si no hay fallidos, enseña el texto de `mostrar_ficha` y pregunta «¿Confirmas la ficha? (sí/no)». Llama a `confirmar_ficha` solo tras el sí. No enseñes el YAML salvo que el usuario lo pida.
-   - Si ya existe `revista/ficha.yaml` en un artículo, usa sus criterios aunque el usuario no vuelva a nombrar la revista; compruébala igualmente con `comprobar_ficha`; si no hay fallidos y falta confirmación, enseña `mostrar_ficha`, pregunta «¿Confirmas la ficha? (sí/no)» y llama a `confirmar_ficha` solo tras el sí.
+     Los valores del ejemplo son ilustrativos: sustitúyelos por los de los PDF, y cada `{…}` por `{fichero, pagina, cita}`. Los títulos de `apartados` van como los escribirá el borrador. Llama a `comprobar_ficha`, corrige los fallidos y revisa los avisos de página. Si no hay fallidos, enseña el texto de `mostrar_ficha` y pregunta «¿Confirmas la ficha? (sí/no)». Llama a `confirmar_ficha` solo tras el sí. No enseñes el YAML salvo que el usuario lo pida. Recuerda que el formato lo mide `/theaiwriter:comprobar` y los trámites salen allí como lista para antes del envío.
+   - Si ya existe `revista/ficha.yaml` en un artículo, usa sus criterios aunque el usuario no vuelva a nombrar la revista; compruébala igualmente con `comprobar_ficha`. Si no tiene `formato` ni `tramites`, ofrece completarla con las normas de autores: inventario y tres grupos, como arriba; si no hay fallidos y falta confirmación, enseña `mostrar_ficha`, pregunta «¿Confirmas la ficha? (sí/no)» y llama a `confirmar_ficha` solo tras el sí.
    - Sin revista ni ficha de revista, usa los criterios genéricos del tipo (`perspectiva` o `resultados`) y dilo al usuario.
 2. Recomienda haber pasado `/theaiwriter:comprobar` antes: la revisión usa su resultado de apoyo de las citas y actualiza las comprobaciones que no necesitan un modelo. No vuelve a juzgar las citas.
 3. Avisa en una línea de que hace una llamada a Claude con su cuenta y corre en segundo plano. Llama a `revisar_documento`; consulta `estado_revision` cuando el usuario lo pida o pasados unos minutos.
