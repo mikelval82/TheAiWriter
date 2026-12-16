@@ -551,7 +551,7 @@ def ficha_text(folder: Path) -> str:
     return "\n".join(lines)
 
 
-def confirm_ficha(folder: Path, revision: str | None = None) -> dict:
+def confirm_ficha(folder: Path, revision: str | None = None, answer: str | None = None) -> dict:
     """Confirm checked sources while preserving the YAML layout and comments."""
     try:
         call = Project.load(folder).tipo == "convocatoria"
@@ -607,6 +607,8 @@ def confirm_ficha(folder: Path, revision: str | None = None) -> dict:
                               "contenido: escríbela como YAML de bloques, con confirmada: false "
                               "en una línea de primer nivel."}
         if snapshot is not None:
+            if answer:
+                snapshot["respuesta_usuario"] = answer
             _write_json(Path(folder) / APPROVALS, snapshot)
         if updated != text:
             with path.open("w", encoding="utf-8", newline="") as stream:
@@ -724,7 +726,8 @@ def _check_call_ficha(folder: Path, ficha: CallFicha) -> tuple[dict, dict]:
                               [rule.id for rule in rules]))
     snapshot = {"version": 1, "estructura": structure, "reglas": current_keys}
     report["reglas"] = summaries
-    report["confirmada"] = not report["fallidos"] and saved == snapshot
+    approved = {key: value for key, value in saved.items() if key != "respuesta_usuario"}
+    report["confirmada"] = not report["fallidos"] and approved == snapshot
     report["cambio_estructura"] = bool(saved and saved.get("estructura") != structure)
     ficha_data = ficha.model_dump(mode="json", exclude={"confirmada"})
     revision = (snapshot, ficha_data)
@@ -930,6 +933,23 @@ def _normalize(title: str) -> str:
     return title
 
 
+def _section_number(title: str) -> str | None:
+    match = re.match(r"^\s*(\d+(?:\.\d+)*)(?:[.)]|\s)", title)
+    return match[1] if match else None
+
+
+def _section_index(title: str, sections: list) -> int | None:
+    """The ficha section a heading stands for: by its number when the ficha has that number,
+    so a report written in another language matches the official titles, else by title."""
+    number = _section_number(title)
+    if number is not None:
+        for i, section in enumerate(sections):
+            if _section_number(section.titulo) == number:
+                return i
+    normal = _normalize(title)
+    return next((i for i, s in enumerate(sections) if _normalize(s.titulo) == normal), None)
+
+
 def _draft_lines(text: str) -> list[str]:
     lines, fence, width = [], "", 0
     for line in text.splitlines():
@@ -971,27 +991,28 @@ def check_call(text: str, ficha: CallFicha | dict, *, modalidad: str | None = No
         for match in re.finditer(r"\[PENDIENTE:\s*([^\]]+)\]", line):
             pending.append({"marca": match.group(), "seccion": section})
 
-    expected = {_normalize(s.titulo): i for i, s in enumerate(ficha.apartados)}
     present = [h for h in headings if h["nivel"] in (2, 3)]
-    by_title = {}
+    by_title, found, positions = {}, {}, []
     for heading in present:
         by_title.setdefault(_normalize(heading["titulo"]), heading)
-    titles = by_title.keys()
-    missing = [s.titulo for s in ficha.apartados
-               if s.obligatorio and _normalize(s.titulo) not in titles]
+        position = _section_index(heading["titulo"], ficha.apartados)
+        positions.append(position)
+        if position is not None:
+            found.setdefault(position, heading)
+    missing = [s.titulo for i, s in enumerate(ficha.apartados)
+               if s.obligatorio and i not in found]
     empty = []
-    for section in ficha.apartados:
-        heading = by_title.get(_normalize(section.titulo))
+    for i, section in enumerate(ficha.apartados):
+        heading = found.get(i)
         if section.obligatorio and heading is not None:
             content = _PENDING.sub("", _section_body(lines, headings, heading))
             if not content.strip():
                 empty.append(section.titulo)
-    conditional = [{"titulo": s.titulo, "condicion": s.condicion} for s in ficha.apartados
-                   if not s.obligatorio and _normalize(s.titulo) not in titles]
-    extra = [h["titulo"] for h in present if _normalize(h["titulo"]) not in expected]
+    conditional = [{"titulo": s.titulo, "condicion": s.condicion}
+                   for i, s in enumerate(ficha.apartados) if not s.obligatorio and i not in found]
+    extra = [h["titulo"] for h, position in zip(present, positions) if position is None]
     order, last = True, -1
-    for heading in present:
-        position = expected.get(_normalize(heading["titulo"]))
+    for heading, position in zip(present, positions):
         if position is not None:
             if position <= last:
                 order = [heading["titulo"]]
@@ -1017,7 +1038,9 @@ def check_call(text: str, ficha: CallFicha | dict, *, modalidad: str | None = No
         if field.apartado is None:
             manual.append({"nombre": field.nombre, "maximo": field.caracteres})
             continue
-        heading = by_title.get(_normalize(field.apartado))
+        position = _section_index(field.apartado, ficha.apartados)
+        heading = found.get(position) if position is not None else None
+        heading = heading or by_title.get(_normalize(field.apartado))
         characters = len(_section_body(lines, headings, heading)) if heading is not None else None
         fields.append({
             "nombre": field.nombre, "apartado": field.apartado,
@@ -1087,6 +1110,26 @@ def check_final_pdf(folder: Path, ficha: CallFicha, rules: dict, extension: dict
     return {**report, "estado": state}
 
 
+def apply_rule_page_limit(call: dict, ficha: CallFicha) -> None:
+    """Use the page maximum of an applicable rule when the ficha limits leave it open."""
+    extension, final = call["extension"], call["pdf_final"]
+    rule = next((r for r in call.get("reglas_aplicables", []) if r.get("aplica")
+                 and r.get("comparacion", {}).get("dato") == "paginas_pdf"
+                 and r["comparacion"]["operador"] in ("menor", "menor_o_igual")), None)
+    if extension["maximo"] is not None or rule is None:
+        return
+    comparison = rule["comparacion"]
+    maximum = int(comparison["valor"]) - (comparison["operador"] == "menor")
+    count, capacity = extension["palabras"], maximum * ficha.limites.palabras_por_pagina
+    extension.update(
+        maximo=maximum, modalidad=rule["requisito"], fuente=rule["fuente"],
+        estado="excedido" if count > capacity else "aviso" if count >= capacity * 0.9 else "ok",
+    )
+    final.update(maximo=maximum, fuente=rule["fuente"])
+    if final["estado"] == "sin_limite":
+        final["estado"] = "excedido" if final["paginas"] > maximum else "ok"
+
+
 def final_pdf_is_stale(folder: Path, report: dict) -> bool:
     """Detect when the saved count belongs to a previous file or a missing one."""
     return report.get("estado") == "desactualizado" or (
@@ -1136,12 +1179,14 @@ def report_lines(ficha: dict, call: dict) -> list[str]:
                 )
         if ficha.get("cambio_estructura"):
             lines.append("Cambió el orden, se retiró una regla o cambiaron los datos de la ficha.")
+        skipped = {f"regla:{rule['id']}" for rule in call.get("reglas_aplicables", [])
+                   if rule.get("aplica") is False}
         for rule in ficha.get("reglas", []):
             if rule["estado"] == "por_revisar":
                 lines.append(
                     f"- Por aprobar: {rule['donde']} ({rule['fichero']}, p. {rule['pagina']})."
                 )
-            if rule.get("valor") == "revision_manual":
+            if rule.get("valor") == "revision_manual" and rule["id"] not in skipped:
                 lines.append(f"- Cotejo manual de la regla: {rule['donde']}.")
         if question := ficha.get("modalidad", {}).get("pregunta"):
             lines.append(question)

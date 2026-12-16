@@ -72,6 +72,8 @@ En una convocatoria, `/theaiwriter:escribir solo ficha` permite revisar las regl
 
 Si las bases fijan máximos distintos por modalidad, el plugin te pide elegir antes de planificar. Usa `/theaiwriter:escribir modalidad` para consultar o cambiar la elección. `/theaiwriter:comprobar sin juez` muestra la estimación de extensión para el límite aplicable, junto con su PDF, página y cita.
 
+Sin plantilla, `/theaiwriter:exportar` genera el Word en A4, con márgenes de 2,5 cm y Calibri de 12 puntos; si la convocatoria ofrece un modelo de Word, guárdalo en el proyecto y exporta con él. Si la memoria va en otro idioma que la ficha, los apartados se emparejan por su número (2.1, 2.2…), sin tocar la ficha.
+
 Para comprobar la extensión definitiva, guarda la memoria preparada con la plantilla oficial como `exportacion/documento.pdf` y ejecuta `/theaiwriter:comprobar sin juez`. El informe muestra las páginas reales y el máximo aplicable por separado de la estimación del borrador. Si sustituyes el PDF, vuelve a comprobarlo.
 
 Si el idioma exigido depende de un importe mínimo en euros, usa `/theaiwriter:escribir presupuesto` para registrar, corregir o dejar pendientes los costes directos. La comprobación muestra el umbral, su fuente y si el idioma declarado en el proyecto coincide con el exigido. Puedes decidir después si cambias el idioma del proyecto y si adaptas el texto ya redactado.

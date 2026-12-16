@@ -366,11 +366,18 @@ def mostrar_ficha() -> str:
 
 
 @tool
-def confirmar_ficha(revision: str | None = None) -> dict:
-    """Confirma tras el sí. En convocatoria pasa la revisión devuelta por comprobar_ficha."""
+def confirmar_ficha(revision: str | None = None, respuesta_del_usuario: str = "") -> dict:
+    """Confirma tras el sí. En convocatoria pasa la revisión devuelta por comprobar_ficha.
+    `respuesta_del_usuario` es su mensaje con el sí, copiado tal cual y posterior a enseñarle
+    la ficha. Aprobar un plan o pedirte que sigas no confirma una ficha; si la ficha cambió
+    después de confirmarla, enséñale qué cambió y vuelve a preguntar."""
     from ai_writer.convocatoria import confirm_ficha
 
-    return confirm_ficha(_document_folder(), revision)
+    if not respuesta_del_usuario.strip():
+        return {"confirmada": False, "motivo": (
+            "Falta la respuesta del investigador. Enséñale la ficha, pregúntale si la confirma "
+            "y pasa su respuesta tal cual.")}
+    return confirm_ficha(_document_folder(), revision, respuesta_del_usuario.strip())
 
 
 @tool

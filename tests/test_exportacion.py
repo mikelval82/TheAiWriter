@@ -131,3 +131,15 @@ def test_real_docx_contains_figure_and_citation_without_finding_comment(folder):
         assert "Tasas comparadas" in document and "Smith" in document and "Referencias" in document
         assert "hallazgo:1" not in document and "[@smith2020]" not in document
         assert any(name.startswith("word/media/") for name in archive.namelist())
+        assert '<w:pgSz w:w="11906" w:h="16838" />' in document
+        assert 'typeface="Calibri"' in archive.read("word/theme/theme1.xml").decode("utf-8")
+    assert result["formato"] == exportacion.PAGE_FORMAT and "plantilla" not in result
+
+
+def test_call_without_template_points_to_the_official_model(folder, monkeypatch):
+    Project(tipo="convocatoria", titulo="T").save(folder)
+    mock_converter(monkeypatch)
+    result = exportacion.export_document(folder)
+    assert "con plantilla" in result["plantilla"]
+    with ZipFile(folder / exportacion.WORD_DOCUMENT) as archive:
+        assert archive.read("word/document.xml").decode("utf-8") == "<document>Texto nuevo</document>"

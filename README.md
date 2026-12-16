@@ -100,8 +100,8 @@ previos, recursos, presupuesto y duración previstos. Claude redacta `convocator
 desde los PDF y la comprueba con `comprobar_ficha`. Cada requisito lleva fichero, página y una
 cita literal de al menos seis palabras. Claude te enseña el texto legible con `mostrar_ficha` y
 pregunta «¿Confirmas la ficha? (sí/no)».
-Solo tras el sí llama a `confirmar_ficha`, que vuelve a comprobar las citas y conserva el formato
-del YAML. No muestra el YAML salvo que lo pidas. Debes confirmar antes de escribir el borrador.
+Solo tras el sí llama a `confirmar_ficha` con tu respuesta tal cual, que vuelve a comprobar las
+citas y conserva el formato del YAML. Una ficha confirmada no se edita a mano. No muestra el YAML salvo que lo pidas. Debes confirmar antes de escribir el borrador.
 El plan reparte palabras entre apartados y relaciona los criterios con las secciones.
 El borrador sigue los títulos, niveles y orden oficiales; lo que falte del equipo se marca
 `[PENDIENTE: …]`, sin inventar datos ni prometer resultados.

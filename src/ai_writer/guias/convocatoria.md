@@ -70,11 +70,11 @@ Las fichas antiguas con `paginas_por_modalidad` o `idioma.costes_directos` sigue
 
 Llama a `comprobar_ficha` aunque la ficha ya exista. Revisa los fallidos y los avisos de página. Si el límite exige cotejo manual, muestra el valor registrado y la cita para que el investigador los compare.
 
-Cuando la ficha requiera confirmación y pase las comprobaciones, muestra `mostrar_ficha` y pregunta «¿Confirmas la ficha? (sí/no)». Llama a `confirmar_ficha` solo tras el sí y pasa `revision` del `comprobar_ficha` que precedió al texto mostrado. Si cambió entretanto, vuelve a mostrar la ficha y pide confirmación otra vez. Las reglas ya aprobadas se conservan. Una ficha antigua sin registro de aprobación se confirma una vez con este procedimiento. Respeta el idioma y el plazo recogidos en la ficha.
+Cuando la ficha requiera confirmación y pase las comprobaciones, muestra `mostrar_ficha` y pregunta «¿Confirmas la ficha? (sí/no)». Llama a `confirmar_ficha` solo tras el sí, con su mensaje tal cual en `respuesta_del_usuario`, y pasa `revision` del `comprobar_ficha` que precedió al texto mostrado. Si cambió entretanto, vuelve a mostrar la ficha y pide confirmación otra vez. Aprobar un plan o pedirte que sigas no confirma la ficha. Las reglas ya aprobadas se conservan. Una ficha antigua sin registro de aprobación se confirma una vez con este procedimiento. Respeta el idioma y el plazo recogidos en la ficha.
 
 Si `comprobar_ficha` devuelve `modalidad.pregunta`, usa esa pregunta y espera la respuesta antes de hacer el plan. Llama a `fijar_modalidad_convocatoria` solo con una opción que el investigador haya indicado expresamente. Muestra el límite, el PDF, la página y la cita que devuelve. Usa ese máximo en el plan. Cambiar la modalidad deja vigentes las aprobaciones de las reglas y requiere una nueva comprobación del borrador.
 
-Si `idioma_por_presupuesto` devuelve una pregunta, pide los costes directos exactos en euros. Llama a `fijar_costes_directos_convocatoria` solo tras una respuesta explícita. Normaliza el importe sin separador de miles, por ejemplo `"100000.00"`. Si el investigador aún no lo conoce, deja la decisión pendiente y ofrece hacer solo un plan provisional. Si la condición se activa y el idioma declarado difiere, muestra el idioma requerido y su fuente. Pide confirmación antes de cambiar `idioma` en `proyecto.yaml` y antes de redactar o traducir un borrador existente.
+Si `idioma_por_presupuesto` devuelve una pregunta, pide los costes directos exactos en euros. Llama a `fijar_costes_directos_convocatoria` solo tras una respuesta explícita. Normaliza el importe sin separador de miles, por ejemplo `"100000.00"`. Si el investigador aún no lo conoce, deja la decisión pendiente y ofrece hacer solo un plan provisional. Si la condición se activa y el idioma declarado difiere, muestra el idioma requerido y su fuente. Pide confirmación antes de cambiar `idioma` en `proyecto.yaml` y antes de redactar o traducir un borrador existente. No traduzcas la ficha confirmada: el borrador escribe los títulos en el nuevo idioma con la misma numeración (2.1, 2.2…), y la comprobación empareja los apartados por su número.
 
 Para las reglas de `reglas_aplicables`, pide los datos con `solicitar: true` de `comprobar_ficha`. Llama a `fijar_dato_convocatoria` solo tras la respuesta explícita. Si falta un dato, señala qué regla queda pendiente. Usa las reglas con `aplica: true` para orientar el plan aunque solo puedan comprobarse en el documento final. Consulta el informe automático tras redactar.
 
@@ -86,7 +86,7 @@ Para las reglas de `reglas_aplicables`, pide los datos con `solicitar: true` de 
 
 ## Borrador
 
-- Usa exactamente los títulos y el orden de la ficha, con su nivel de encabezado.
+- Usa exactamente los títulos y el orden de la ficha, con su nivel de encabezado. Si el documento va en otro idioma que la ficha, traduce los títulos y conserva su número.
 - El estado del arte y la motivación siguen las reglas de citas comunes, con búsquedas por apartado.
 - Equipo, resultados previos, recursos, cronograma y presupuesto: solo lo que esté en `materiales/equipo.md`. Lo que falte se marca `[PENDIENTE: qué dato falta]`. Nunca inventes nombres, cifras, fechas ni méritos.
 - Las figuras (cronograma, esquema del proyecto) siguen las reglas de figuras de `/theaiwriter:escribir`: imagen en `figuras/` o `[FIGURA PENDIENTE: …]`. Ocupan sitio: tenlas en cuenta en el límite de páginas.

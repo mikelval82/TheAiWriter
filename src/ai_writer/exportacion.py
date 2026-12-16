@@ -1,6 +1,7 @@
 """Convert the Markdown manuscript to a final DOCX using local Pandoc."""
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -35,6 +36,32 @@ def _check_docx(path: Path) -> None:
     except (BadZipFile, OSError):
         pass
     raise LibraryError("Pandoc no produjo un DOCX válido.")
+
+
+_PAGE = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838" /><w:pgMar w:top="1418" w:right="1418" '
+         'w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0" /></w:sectPr>')
+PAGE_FORMAT = "A4, márgenes de 2,5 cm y letra Calibri de 12 puntos"
+
+
+def _default_page(path: Path) -> None:
+    """Without a template, A4 with 2.5 cm margins and Calibri instead of Pandoc's US defaults."""
+    with ZipFile(path) as docx:
+        parts = {item: docx.read(item.filename) for item in docx.infolist()}
+    for item in parts:
+        if item.filename == "word/document.xml":
+            xml = parts[item].decode("utf-8")
+            sections = list(re.finditer(r"<w:sectPr\b[^>]*?(?:/>|>.*?</w:sectPr>)", xml, re.S))
+            if sections:
+                last = sections[-1]
+                xml = xml[:last.start()] + _PAGE + xml[last.end():]
+                parts[item] = xml.encode("utf-8")
+        elif item.filename == "word/theme/theme1.xml":
+            xml = parts[item].decode("utf-8")
+            parts[item] = re.sub(r'(<a:minorFont>\s*<a:latin typeface=")[^"]*', r"\g<1>Calibri",
+                                 xml).encode("utf-8")
+    with ZipFile(path, "w") as docx:
+        for item, data in parts.items():
+            docx.writestr(item, data)
 
 
 def export_status(folder: Path, draft: Path) -> dict:
@@ -111,6 +138,9 @@ def export_document(
                 detail = result.stderr.strip()[:2000]
                 raise LibraryError(f"Pandoc no pudo convertir el borrador. {detail}".strip())
             _check_docx(pending)
+            if template is None:
+                _default_page(pending)
+                _check_docx(pending)
             current_references = bibliography.read_bytes() if bibliography.is_file() else None
             if not draft.is_file() or draft.read_text(encoding="utf-8") != text or current_references != references:
                 raise LibraryError("El borrador o la bibliografía cambiaron durante la exportación. Vuelve a exportar.")
@@ -124,4 +154,12 @@ def export_document(
         raise LibraryError("Pandoc tardó más de dos minutos. Revisa las figuras y vuelve a intentarlo.") from error
     except OSError as error:
         raise LibraryError(f"No se pudo guardar el DOCX. Comprueba que puedas escribir en exportacion/. {error}") from error
-    return {"documento": WORD_DOCUMENT.as_posix(), "avisos": result.stderr.strip()[:4000]}
+    report = {"documento": WORD_DOCUMENT.as_posix(), "avisos": result.stderr.strip()[:4000]}
+    if template is None:
+        report["formato"] = PAGE_FORMAT
+        if project.tipo == "convocatoria":
+            report["plantilla"] = (
+                "Sin plantilla oficial. Si la convocatoria ofrece un modelo de Word, guárdalo en "
+                "el proyecto y usa /theaiwriter:exportar con plantilla; si no, revisa letra, "
+                "márgenes e interlineado con la regla de formato de la ficha.")
+    return report

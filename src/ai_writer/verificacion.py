@@ -28,6 +28,7 @@ from ai_writer.convocatoria import (
     JOURNAL_FICHA,
     CallFicha,
     JournalFicha,
+    apply_rule_page_limit,
     budget_inputs_changed,
     check_call,
     check_ficha,
@@ -550,6 +551,7 @@ def _check_document(
                     Path(folder), call_ficha.reglas_aplicables, call_ficha.datos_propuesta,
                     values, calculated, approved=ficha["confirmada"],
                 )
+                apply_rule_page_limit(call, call_ficha)
             data["convocatoria"] = call
     _save(folder, data)
     return data

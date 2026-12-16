@@ -157,7 +157,7 @@ def test_call_uses_its_ficha_and_conformity_summary(document, ficha):  # noqa: F
     mcp_server.crear_documento("convocatoria", "T", confirmado=True)
     make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])
     save_ficha(document, ficha)
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     save_journal(document, confirmed=False, quote="Invented words that are not in the PDF")
     (document / verificacion.DRAFT).write_text("## Motivación\n[PENDIENTE: equipo]")
     origin, criteria = revisor.review_criteria(document)
@@ -179,7 +179,7 @@ def proposal(document, ficha):  # noqa: F811
     mcp_server.crear_documento("convocatoria", "Memoria de prueba", confirmado=True)
     make_pdf(document / "convocatoria/instrucciones.pdf", [("Instructions", QUOTE)])
     save_ficha(document, ficha)
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     text = ("## Objetivos\nO1. Cuantificar el cambio en la cobertura vegetal.\n\n"
             "## Plan de trabajo\nT1. Recoger observaciones de referencia.\n\n"
             "## Cronograma\nT1. Se realizará en el primer trimestre.\n\n"
@@ -263,7 +263,7 @@ def test_call_requires_a_confirmed_ficha_with_criteria(
             ficha["criterios"][0]["fuente"]["cita"] = "An invented criterion outside this PDF"
         save_ficha(document, ficha)
         if state == "empty":
-            assert mcp_server.confirmar_ficha()["confirmada"]
+            assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     with pytest.raises(LibraryError, match=message):
         revisor.review_criteria(document)
 

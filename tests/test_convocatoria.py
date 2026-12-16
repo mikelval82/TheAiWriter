@@ -1,6 +1,7 @@
 """Official call requirements and draft conformity, without any model."""
 
 import copy
+import json
 
 import fitz
 import pytest
@@ -72,7 +73,7 @@ def test_official_limit_mismatch_reaches_the_document_report(document, ficha):  
     assert "25" in failure["motivo"] and "20" in failure["motivo"]
     assert "aviso" in report["convocatoria"]
     assert quote in (document / verificacion.REPORT).read_text(encoding="utf-8")
-    assert mcp_server.confirmar_ficha()["confirmada"] is False
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"] is False
 
 
 def test_only_changed_rule_requires_confirmation(official, ficha):
@@ -106,6 +107,21 @@ def test_confirm_ficha_rejects_a_revision_the_investigator_did_not_see(official,
     current = check_ficha(official)
     assert current["confirmada"] is False
     assert confirm_ficha(official, revision=current["revision"]) == {"confirmada": True}
+
+
+def test_confirmar_ficha_needs_and_keeps_the_investigators_answer(official, monkeypatch):
+    from ai_writer import mcp_server
+    from ai_writer.convocatoria import APPROVALS
+    from ai_writer.library import Project
+
+    Project(tipo="convocatoria", titulo="T").save(official)
+    monkeypatch.setattr(mcp_server, "_document_folder", lambda: official)
+    refused = mcp_server.confirmar_ficha()
+    assert refused["confirmada"] is False and "respuesta" in refused["motivo"]
+    assert check_ficha(official)["confirmada"] is False
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario=" Sí, la confirmo ")["confirmada"]
+    saved = json.loads((official / APPROVALS).read_text(encoding="utf-8"))
+    assert saved["respuesta_usuario"] == "Sí, la confirmo"
 
 
 def test_change_on_a_cited_page_only_invalidates_rules_sourced_there(official, ficha):
@@ -186,14 +202,14 @@ def test_estado_guides_to_ficha_and_then_to_a_fresh_check(document, ficha):  # n
         (document / "materiales" / name).write_text("Datos de la propuesta.", encoding="utf-8")
     (document / verificacion.DRAFT).write_text("## Motivación\nTexto", encoding="utf-8")
     save_ficha(document, ficha)
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     mcp_server.comprobar_documento(juez=False)
 
     ficha["confirmada"] = True
     ficha["apartados"][1]["pide"] = "Explicar el impacto y cómo se medirá"
     save_ficha(document, ficha)
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:escribir solo ficha"
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:comprobar"
 
 
@@ -226,7 +242,7 @@ def test_call_asks_for_modality_and_recalculates_the_limit(modal_call):
     from ai_writer import mcp_server, verificacion
 
     initial = mcp_server.comprobar_ficha()
-    assert mcp_server.confirmar_ficha(initial["revision"])["confirmada"]
+    assert mcp_server.confirmar_ficha(initial["revision"], "sí")["confirmada"]
     report = mcp_server.comprobar_documento(juez=False)
     assert report["ficha"]["modalidad"]["opciones"] == ["individual", "coordinado"]
     assert report["convocatoria"]["extension"]["estado"] == "modalidad_pendiente"
@@ -267,7 +283,7 @@ def write_final_pdf(folder, pages):
 def test_final_pdf_uses_actual_pages_and_selected_limit(modal_call):
     from ai_writer import mcp_server, verificacion
 
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     path = write_final_pdf(modal_call, 35)
     pending = mcp_server.comprobar_documento(juez=False)["convocatoria"]
     assert pending["pdf_final"]["paginas"] == 35
@@ -288,7 +304,7 @@ def test_final_pdf_uses_actual_pages_and_selected_limit(modal_call):
 def test_missing_added_and_replaced_pdf_invalidate_the_previous_check(modal_call):
     from ai_writer import mcp_server
 
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     mcp_server.fijar_modalidad_convocatoria("individual")
     assert mcp_server.comprobar_documento(juez=False)["convocatoria"]["pdf_final"]["estado"] == (
         "pendiente"
@@ -324,7 +340,7 @@ def test_pdf_with_a_fixed_limit_waits_for_ficha_confirmation(modal_call, ficha):
     write_final_pdf(modal_call, 20)
     pending = mcp_server.comprobar_documento(juez=False)["convocatoria"]["pdf_final"]
     assert pending["estado"] == "ficha_pendiente" and pending["paginas"] == 20
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     final = mcp_server.comprobar_documento(juez=False)["convocatoria"]["pdf_final"]
     assert final["estado"] == "ok" and final["fuente"]["cita"] == quote
 
@@ -353,7 +369,7 @@ def test_budget_threshold_is_inclusive_and_keeps_the_modality(budget_call):
     from ai_writer import mcp_server, verificacion
     from ai_writer.library import Project
 
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     assert mcp_server.fijar_modalidad_convocatoria("coordinado")["seleccion"] == "coordinado"
     initial = mcp_server.comprobar_documento(juez=False)["ficha"]["idioma_por_presupuesto"]
     assert initial["estado"] == "costes_pendientes" and "costes directos" in initial["pregunta"]
@@ -396,7 +412,7 @@ def test_budget_threshold_cannot_disagree_with_an_explicit_quote(budget_call, fi
     failure, = mcp_server.comprobar_ficha()["fallidos"]
     assert failure["id"] == "idioma"
     assert failure["cita"] == BUDGET_QUOTE
-    assert not mcp_server.confirmar_ficha()["confirmada"]
+    assert not mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
 
 
 def test_budget_language_cannot_disagree_with_an_explicit_quote(budget_call, ficha):
@@ -434,12 +450,18 @@ def test_ficha_reuses_declared_data_for_different_requirements(modal_call, ficha
         assert report["ficha"]["confirmada"]
         return {rule["id"]: rule["estado"] for rule in report["convocatoria"]["reglas_aplicables"]}
 
-    assert mcp_server.confirmar_ficha()["confirmada"]
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí")["confirmada"]
     assert states() == {"extension": "datos_pendientes", "anexo": "datos_pendientes"}
     assert mcp_server.estado_documento()["siguiente"] == "/theaiwriter:escribir datos"
     assert "error" in mcp_server.fijar_dato_convocatoria("modalidad", "desconocida")
     mcp_server.fijar_dato_convocatoria("modalidad", "individual")
     assert states() == {"extension": "no_cumple", "anexo": "no_aplica"}
+    call = verificacion.check_document(modal_call)["convocatoria"]
+    assert call["extension"]["maximo"] == call["pdf_final"]["maximo"] == 20
+    assert call["pdf_final"]["estado"] == "excedido"
+    text = (modal_call / verificacion.REPORT).read_text(encoding="utf-8")
+    assert "Cotejo manual de la regla: Máximo de 20 páginas" in text
+    assert "Cotejo manual de la regla: Plan de coordinación" not in text
     mcp_server.fijar_dato_convocatoria("modalidad", "coordinada")
     assert states() == {"extension": "no_aplica", "anexo": "datos_pendientes"}
     mcp_server.fijar_dato_convocatoria("importe_solicitado", "50000")
@@ -622,6 +644,18 @@ def test_call_accepts_numbered_normalized_headings_and_reports_first_inversion(f
     assert data["orden"] == ["Motivación"]
 
 
+def test_call_matches_numbered_sections_written_in_another_language(ficha):
+    for section, number in zip(ficha["apartados"], ("1.", "1.1.", "2.")):
+        section["titulo"] = f"{number} {section['titulo']}"
+    ficha["limites"]["campos"][0]["apartado"] = "1.1. Impacto esperado"
+    data = check_call("## 1. Motivation\nText\n### 1.1. Expected impact\n1234567\n", ficha)
+    assert data["faltan"] == data["sobran"] == data["vacios"] == [] and data["orden"] is True
+    assert data["condicionales_ausentes"][0]["titulo"] == "2. Formación"
+    assert data["campos"][0]["caracteres"] == 7
+    swapped = check_call("### 1.1. Expected impact\nx\n## 1. Motivation\nx\n", ficha)
+    assert swapped["orden"] == ["1. Motivation"]
+
+
 @pytest.mark.parametrize("words,state", [(17, "ok"), (18, "aviso"), (20, "aviso"),
                                         (21, "excedido")])
 def test_call_word_budget_excludes_title_and_code(ficha, words, state):
@@ -676,7 +710,7 @@ def test_readable_call_ficha_and_confirmation_preserve_yaml(official, monkeypatc
                  "3. Formación (condicional: Si se solicita formación)", "Calidad científica",
                  "Máximo: 30", "umbral: 20", "instrucciones.pdf, página 1"):
         assert part in text
-    assert mcp_server.confirmar_ficha() == {"confirmada": True}
+    assert mcp_server.confirmar_ficha(respuesta_del_usuario="sí") == {"confirmada": True}
     assert path.read_text(encoding="utf-8") == before.replace("confirmada: false", "confirmada: true")
     stamp = path.stat().st_mtime_ns
     assert confirm_ficha(official) == {"confirmada": True}

@@ -16,7 +16,7 @@ Las rutas siguientes son relativas a `src/ai_writer/`, salvo donde se indica otr
 | `mcp_server.py` | Registra las herramientas de diagnóstico, proyecto, consulta y verificación. |
 | `library.py` | Proyecto, plantillas de materiales, migración de informes y carpeta de documentos. |
 | `estado.py` | Estado determinista del documento y siguiente paso, sin abrir el índice. |
-| `exportacion.py` | Convierte el borrador y la bibliografía en DOCX con Pandoc y conserva la copia previa si la conversión falla. |
+| `exportacion.py` | Convierte el borrador y la bibliografía en DOCX con Pandoc y conserva la copia previa si la conversión falla. Sin plantilla, pone A4, márgenes de 2,5 cm y Calibri. |
 | `evidencia.py` | Inventaría los materiales y lee una celda CSV o un fragmento guardado en una salida de texto o Jupyter. |
 | `hallazgos.py` | Registra propuestas y decisiones en SQLite, con la huella de la evidencia aprobada. |
 | `hallazgos_borrador.py` | Coteja los enunciados del manuscrito con los hallazgos aprobados y señala cifras por vincular. |
@@ -196,7 +196,8 @@ con puntuaciones y umbrales. Cada apartado, campo, regla de idioma y criterio ll
 de páginas, esa fuente puede omitirse. `palabras_por_pagina` vale 500 por defecto.
 Claude redacta la ficha leyendo los PDF oficiales, la comprueba con `comprobar_ficha` y pide la
 confirmación del usuario tras enseñar `mostrar_ficha`, sin mostrar el YAML salvo petición.
-Solo después del sí llama a `confirmar_ficha`: vuelve a comprobar las fuentes, rechaza errores o
+Solo después del sí llama a `confirmar_ficha` con la respuesta del usuario tal cual (sin ella se
+niega y la guarda en `aprobaciones.json`): vuelve a comprobar las fuentes, rechaza errores o
 citas fallidas y cambia solo la línea de primer nivel `confirmada: false` por `confirmada: true`
 (o la añade tras la primera línea), conservando comentarios y formato.
 
@@ -340,15 +341,19 @@ de `convocatoria/`, extrae su texto por páginas con `passages.page_texts` y reu
 un requisito; una cita presente fuera de la página indicada ±1 es un aviso, no un fallo.
 No usa el índice de Zotero ni un modelo.
 
-`check_call` compara encabezados de nivel 2 y 3 por igualdad, sin tildes, mayúsculas, numeración
-inicial ni puntuación final, y con espacios compactados. Informa de apartados obligatorios que
+`check_call` empareja los encabezados de nivel 2 y 3 con los apartados por su número (2.1, 2.2…)
+cuando la ficha lo tiene, así una memoria en inglés casa con los títulos oficiales en español; si
+no, por igualdad de título, sin tildes, mayúsculas, numeración inicial ni puntuación final, y con
+espacios compactados. Informa de apartados obligatorios que
 faltan, condicionales ausentes con su condición, encabezados sobrantes y el primer apartado fuera
 de orden. Cuenta palabras sin títulos de nivel 1 ni bloques de código; estima páginas con un
 decimal y avisa desde el 90 % del máximo. Los campos asociados a un apartado cuentan caracteres
 del cuerpo Markdown, con espacios y texto de subsecciones, sin encabezados ni bloques de código;
 un apartado ausente se informa como tal. Los campos sin apartado quedan en `a_mano`.
 Las marcas `[PENDIENTE: …]` se informan con su sección. La sección «Convocatoria» del informe
-recuerda que hay que comprobar las páginas reales en la plantilla oficial.
+recuerda que hay que comprobar las páginas reales en la plantilla oficial. Si el máximo de páginas
+solo está en una regla aplicable de `reglas_aplicables` (`paginas_pdf`), se usa para la estimación
+y el PDF final. El cotejo manual de reglas solo lista las que aplican.
 
 La guía exige un presupuesto de palabras por apartado y una tabla de criterios y secciones
 que los cubren. El borrador conserva títulos, niveles y orden de la ficha; el plan justifica los
