@@ -179,4 +179,6 @@ El juez y el revisor se equivocan a veces. Toma lo que señalan como una lista d
 | Una obra no aparece en las búsquedas | Mira que tenga el PDF en Zotero y pide `/theaiwriter:diagnostico actualiza el índice` |
 | Claude dice que una cita está bloqueada | La clave no existe o está fuera de tus colecciones: añade la obra en Zotero o usa `[@?]` |
 | En Codex no aparecen las herramientas de theaiwriter | La primera vez tardan unos minutos. Cierra y abre Codex. Si sigue igual, borra la carpeta `.venv` dentro de `~/.codex/plugins/cache/theaiwriter/theaiwriter/<versión>/` y vuelve a abrirlo |
+| Al arrancar a mano sale «has no compatible wheel for macOS x86_64» | Tu Mac es Intel. Actualiza el plugin a 0.6.13 o posterior, que usa versiones con soporte para Intel; necesita macOS 13 o posterior |
+| Un hook falla con «code 127» o el error dice que no encuentra `uv` | Falta `uv`, o está en una carpeta que la aplicación no ve. En una terminal, `which uv` dice dónde está. El plugin lo busca en `~/.local/bin`, `~/.cargo/bin`, `/opt/homebrew/bin` y `/usr/local/bin` aunque abras la aplicación desde el Dock; si no sale nada, instálalo. Borrar `.venv` no lo arregla |
 | Quieres la última versión | `claude plugin marketplace update theaiwriter`, luego `claude plugin update theaiwriter@theaiwriter`, y reinicia Claude Code |

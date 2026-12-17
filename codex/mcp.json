@@ -1,8 +1,9 @@
 {
   "mcpServers": {
     "theaiwriter": {
-      "command": "uv",
+      "command": "sh",
       "args": [
+        "scripts/uv.sh",
         "run",
         "--project",
         ".",

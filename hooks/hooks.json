@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --script \"${CLAUDE_PLUGIN_ROOT}/hooks/validar.py\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/uv.sh\" run --script \"${CLAUDE_PLUGIN_ROOT}/hooks/validar.py\""
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --script \"${CLAUDE_PLUGIN_ROOT}/hooks/avisos.py\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/uv.sh\" run --script \"${CLAUDE_PLUGIN_ROOT}/hooks/avisos.py\""
           }
         ]
       }

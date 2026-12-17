@@ -94,3 +94,41 @@ def test_language_names_become_codes():
     assert Project(tipo="perspectiva", titulo="t", idioma="en-GB").idioma == "en-GB"
     with pytest.raises(ValueError):
         Project(tipo="perspectiva", titulo="t", idioma="lengua inventada")
+
+
+def _run_launcher(tmp_path, home, path):
+    import subprocess
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "uv.sh"
+    env = {"HOME": str(home), "PATH": path}
+    return subprocess.run(["/bin/sh", str(script), "--version"], env=env, cwd=tmp_path,
+                          capture_output=True, text=True, check=False)
+
+
+def test_launcher_finds_uv_outside_the_app_path(tmp_path):
+    home = tmp_path / "home"
+    (home / ".local/bin").mkdir(parents=True)
+    fake = home / ".local/bin/uv"
+    fake.write_text('#!/bin/sh\necho "uv falso $*"\n')
+    fake.chmod(0o755)
+    result = _run_launcher(tmp_path, home, "/usr/bin:/bin")
+    assert result.returncode == 0 and result.stdout.strip() == "uv falso --version"
+
+
+def test_launcher_explains_a_missing_uv(tmp_path):
+    result = _run_launcher(tmp_path, tmp_path / "vacio", "/nonexistent")
+    assert result.returncode == 127 and "no encuentro uv" in result.stderr
+
+
+def test_hooks_and_codex_server_start_through_the_launcher():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    hooks = json.loads((root / "hooks" / "hooks.json").read_text())["hooks"]
+    commands = [hook["command"] for groups in hooks.values() for group in groups
+                for hook in group["hooks"]]
+    assert commands and all(c.startswith('sh "${CLAUDE_PLUGIN_ROOT}/scripts/uv.sh" run')
+                            for c in commands)
+    server = json.loads((root / "codex" / "mcp.json").read_text())["mcpServers"]["theaiwriter"]
+    assert server["command"] == "sh" and server["args"][:2] == ["scripts/uv.sh", "run"]

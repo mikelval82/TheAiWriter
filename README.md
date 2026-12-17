@@ -10,7 +10,11 @@ verifica las citas del borrador.
 
 - Claude Code o Codex, en la aplicación de escritorio o en la terminal, con tu propia cuenta.
 - Zotero instalado en el mismo ordenador, con los PDF adjuntos a las obras.
-- `uv` instalado y disponible en el sistema.
+- `uv` instalado y disponible en el sistema. Si abres Codex desde el Dock de macOS, que no carga
+  el PATH de la terminal, el plugin busca `uv` en `~/.local/bin`, `~/.cargo/bin`,
+  `/opt/homebrew/bin` y `/usr/local/bin`.
+- En Mac con procesador Intel, macOS 13 o posterior: algunas dependencias ya no publican versión
+  para Intel y el plugin usa la última que sí la tiene.
 
 Zotero no necesita estar abierto. El plugin solo lee sus datos: no escribe en Zotero.
 

@@ -46,6 +46,7 @@ Las rutas siguientes son relativas a `src/ai_writer/`, salvo donde se indica otr
 | `config/settings.py` | Lee las opciones de modelos, ejecutables y caché del entorno y de `.env`. |
 | `hooks/avisos.py` | En `UserPromptSubmit`, entrega los avisos pendientes sin bloquear. |
 | `hooks/validar.py` | Tras una edición del borrador, bloquea claves desconocidas, mal formadas o fuera de las colecciones. |
+| `scripts/uv.sh` | Arranca `uv` para los hooks y el servidor de Codex aunque el PATH de la aplicación no lo incluya (macOS desde el Dock): lo busca en las carpetas habituales y, si falta, lo dice. |
 
 El MCP expone `diagnostico`, `probar_claude`, `crear_documento`, `colecciones_zotero`, `estado_indice`,
 `guia_escritura`, `estado_documento`, `estado_hallazgos`, `leer_evidencia_resultados`,

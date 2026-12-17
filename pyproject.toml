@@ -1,6 +1,6 @@
 [project]
 name = "ai-writer"
-version = "0.6.12"
+version = "0.6.13"
 description = "Claude Code plugin for scientific writing with Zotero PDF passages and citation verification"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,6 +12,13 @@ dependencies = [
     "rich>=13.0.0",
     "numpy>=1.24.0",
     "fastembed>=0.7",
+    # Intel Macs: onnxruntime, cryptography and pymupdf stopped publishing x86_64 wheels after
+    # these versions (onnxruntime 1.23.2 needs macOS 13 and Python 3.13 at most; .python-version
+    # pins 3.12)
+    "onnxruntime<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "onnxruntime>=1.24.2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "pymupdf<2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
     "mcp>=2.3,<3",
     "pyyaml>=6.0",
 ]
