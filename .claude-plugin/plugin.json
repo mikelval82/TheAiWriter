@@ -1,6 +1,6 @@
 {
   "name": "theaiwriter",
-  "version": "0.6.13",
+  "version": "0.6.14",
   "description": "Escribe documentos científicos consultando los PDF de tu Zotero y verifica que cada cita dice lo que dice el paper",
   "author": {
     "name": "mikelval82"
@@ -20,7 +20,8 @@
         "theaiwriter-mcp"
       ],
       "env": {
-        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/entorno"
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/entorno",
+        "UV_PYTHON_PREFERENCE": "only-managed"
       }
     }
   }

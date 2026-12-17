@@ -110,10 +110,10 @@ def test_launcher_finds_uv_outside_the_app_path(tmp_path):
     home = tmp_path / "home"
     (home / ".local/bin").mkdir(parents=True)
     fake = home / ".local/bin/uv"
-    fake.write_text('#!/bin/sh\necho "uv falso $*"\n')
+    fake.write_text('#!/bin/sh\necho "uv falso $* $UV_PYTHON_PREFERENCE"\n')
     fake.chmod(0o755)
     result = _run_launcher(tmp_path, home, "/usr/bin:/bin")
-    assert result.returncode == 0 and result.stdout.strip() == "uv falso --version"
+    assert result.returncode == 0 and result.stdout.strip() == "uv falso --version only-managed"
 
 
 def test_launcher_explains_a_missing_uv(tmp_path):
@@ -132,3 +132,5 @@ def test_hooks_and_codex_server_start_through_the_launcher():
                             for c in commands)
     server = json.loads((root / "codex" / "mcp.json").read_text())["mcpServers"]["theaiwriter"]
     assert server["command"] == "sh" and server["args"][:2] == ["scripts/uv.sh", "run"]
+    claude = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
+    assert claude["mcpServers"]["theaiwriter"]["env"]["UV_PYTHON_PREFERENCE"] == "only-managed"

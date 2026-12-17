@@ -13,6 +13,8 @@ verifica las citas del borrador.
 - `uv` instalado y disponible en el sistema. Si abres Codex desde el Dock de macOS, que no carga
   el PATH de la terminal, el plugin busca `uv` en `~/.local/bin`, `~/.cargo/bin`,
   `/opt/homebrew/bin` y `/usr/local/bin`.
+- El plugin usa el Python propio de `uv`, no el de Conda ni el del sistema: la primera vez lo
+  descarga (unos minutos y conexión a internet) y siempre coincide con tu procesador.
 - En Mac con procesador Intel, macOS 13 o posterior: algunas dependencias ya no publican versión
   para Intel y el plugin usa la última que sí la tiene.
 
